@@ -1,0 +1,32 @@
+# Family Control v0.2.1 handoff
+
+## Resume here
+
+Start with this file, [development status](DEVELOPMENT_STATUS.md), [architecture](ARCHITECTURE.md), `AGENTS.md` and `git log -8 --oneline`. Use `dev/v0.2.1` in `Ganzzis/luci-app-family-control`. Fetch and verify the working tree before changing it. The previous checkpoint is tag `v0.2.0` at `7001596158563a4ca471ceaba7d799763c668bee`, with [CI and APKs](https://github.com/Ganzzis/luci-app-family-control/actions/runs/48400972104). The development baseline is PR #2. Keep the v0.2.1 PR in draft. Merge to `main` requires user hardware testing and approval. Leave repository visibility and releases as they are.
+
+After each completed stage run its focused checks and `tests/check.sh`, record results here and in `DEVELOPMENT_STATUS.md`, commit and push. Record design rationale in `ARCHITECTURE.md` or a linked design document. On interruption, resume the first incomplete stage from the remote branch. Untracked files and running processes are disposable.
+
+## Stages
+
+| Stage | State | Scope and acceptance |
+| --- | --- | --- |
+| 0. Baseline | Complete | v0.2.0 preserved. Branch and handoff established. |
+| 1. Transparent proxy prevention | Pending | Block managed MACs before mangle, DNS redirect and TPROXY in prerouting. Dynamically spare local destinations and DHCP, ARP and NDP. Retain both block modes, offload safeguards, local recovery and atomic reconfiguration. Test IPv4 and IPv6 TCP, UDP/QUIC transport, established sessions, a real DNS redirect and TPROXY with policy routing. |
+| 2. Device removal | Pending | Scoped LuCI/write RPC operation with strict MAC validation. Atomically remove enrollment and its active rule, retain the prior effective state if renewal fails, test compatibility across upgrade and uninstall. |
+| 3. UI and design reference | Pending | Isolated graphite/light palette with blue #315BDB, green #22C55E and red #EF4444, local line SVG icons, 12–16 px radii, 4/8/12/16/24 px spacing. Shield, brand/subtitle and theme control, three statistics, managed cards above compact discovery. Independent two-column desktop cards and one-column mobile, IPv4 on cards, technical details, overflow actions, access switch and full-width button. Inline two-column duration picker with 15/30/60/120 minutes, custom 1 minute to 7 days and indefinite. Display countdown and estimated recovery, and only show success after RPC confirmation. Footer with recovery, version and transient notifications. Prototype in `design/`. Capture real UI and prototype at 320/360/390/430/768/1440 px in both themes. Chromium and WebKit checks include long names, lists, focus, expansion and mobile controls. |
+| 4. Public project preparation | Pending | EN/RU READMEs, ROADMAP, CHANGELOG, SECURITY, CONTRIBUTING, support limits, safe install/uninstall/rollback and recovery, issue templates, licenses and personal-data audit. Separate design document for optional on-router Telegram Bot API long polling, auth on every update/callback, secure onboarding/token storage/TLS, rate/dedup controls and shared backend. No bot runtime or installer in v0.2.1. Roadmap covers schedules/groups v0.3.0, Telegram v0.4.0, installer/rollback v0.5.0 and public v1.0.0. |
+| 5. Candidate verification | Pending | Build application and RU APKs v0.2.1-r1 for mediatek/mt7622 plus SHA256SUMS. Test upgrade from v0.2.0 and removal. Finish CI and draft PR, provide synthetic screenshots and precise hardware test checklist. |
+
+## Baseline and known issues
+
+The user reproduced a bypass on physical Redmi AX6S, OpenWrt 25.12.5 and Forkop. Xiaomi 15 had cellular data disabled. Browser traffic stopped but Telegram and YouTube continued. The v0.2.0 chain runs in forward at priority -1, after Forkop's prerouting mangle -149, DNS redirect -101 and TPROXY -100. Locally redirected traffic does not traverse forward. Treat this as a user report. The synthetic proxy tests and the physical retest are separate confirmation steps.
+
+v0.2.0 shipped timed nft sets, passive discovery, UCI migration, scoped RPC ACLs and Chromium/WebKit tests. Only v0.1.0 had successful physical validation before the bypass report. Safari on iPhone still requires hardware validation.
+
+## Repeatable checks
+
+- `tests/check.sh` validates scripts, JSON, translations and privileged inputs.
+- `sudo unshare --net tests/firewall.sh` runs the real packet-path test in a disposable network namespace.
+- `scripts/build-sdk.sh <fresh-sdk> <artifact-dir>` builds both APKs. Use the SDK URL and digest in `.github/workflows/ci.yml`.
+- The same workflow documents the disposable OpenWrt rootfs, APK lifecycle commands and browser fixture. Verify both jobs and the screenshot job on the current commit.
+- Only use synthetic addresses, device names and credentials in fixtures and screenshots. Keep machine-specific artifacts under the workspace's `work/` directory.
