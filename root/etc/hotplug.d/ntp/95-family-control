@@ -1,0 +1,4 @@
+case "$ACTION:$stratum" in
+	stratum:[1-9]|stratum:1[0-5]|periodic:[1-9]|periodic:1[0-5])
+		/usr/sbin/family-control clock-sync >/dev/null ;;
+esac

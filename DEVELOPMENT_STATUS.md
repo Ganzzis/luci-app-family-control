@@ -1,29 +1,27 @@
 # Development status
 
-**v0.1.0-r1** targets OpenWrt 25.12.x, initially Redmi Router AX6S (`mediatek/mt7622`, `aarch64_cortex-a53`). The implementation is under review in [draft PR #1](https://github.com/Ganzzis/luci-app-family-control/pull/1).
+**v0.2.0-r1** is a test build for OpenWrt 25.12.x, initially Redmi Router AX6S (`mediatek/mt7622`, `aarch64_cortex-a53`). The v0.1.0 source is preserved at [tag v0.1.0](https://github.com/Ganzzis/luci-app-family-control/tree/v0.1.0). The user reports that v0.1.0 installed on a physical Redmi AX6S running OpenWrt 25.12.5 and blocked internet access for a Xiaomi 15.
 
 ## Implemented
 
-- Passive discovery from LAN neighbor tables and DHCP leases, MAC enrollment and device aliases.
-- Routed IPv4 and IPv6 WAN blocking, persisted UCI settings and local unblock-all recovery.
-- Dedicated nftables table, rule validation, detection of conflicting flow offload, and nft cleanup during package removal.
-- Responsive LuCI view with English and Russian packages.
-- Reproducible SDK build script for the pinned OpenWrt 25.12.6 SDK and GitHub Actions checks with APK artifacts and SHA-256 checksums.
+- Redesigned LuCI dashboard with local icons, dark and light themes, English and Russian, device statistics, search by name/IP/MAC and separately collapsible device details and discovery.
+- Existing enrollments and permanent block flags carry forward. Device names and icons are editable.
+- Timed blocks with 15-minute, 30-minute, one-hour and two-hour presets, custom duration from one minute to seven days, indefinite mode and a countdown. Unblock all also cancels timers.
+- Native nftables timeout on the timed MAC set. The established v0.1.0 MAC rule remains in place for indefinite blocks. See [architecture](ARCHITECTURE.md) for boot behavior and firewall scope.
 
 ## Verification
 
 | Check | Result |
 | --- | --- |
-| Shell and JavaScript syntax, RPC metadata JSON, English/Russian message coverage and privileged input validation | Passed locally |
-| Real nftables in an isolated Linux network | Passed IPv4 and IPv6 block/restore, unaffected peer and LAN/router access, and persistence across replacement of the fw4 table |
-| OpenWrt 25.12.6 x86_64 userspace | Passed discovery, RPC input validation, UCI persistence, service restart, offload detection and unblock-all. The container kernel lacks the nft reject expression used by stock fw4, so the local fixture omits the stock reject lines. Family Control rules were checked and applied with real nftables. |
-| OpenWrt SDK 25.12.6, mediatek/mt7622 | Main and Russian translation APKs built. Inspected both APK manifests and verified their checksums. |
-| APK install, upgrade and removal in OpenWrt 25.12.6 x86_64 userspace | Passed. Upgraded from r1 to a test-only r2, verified the saved block and live table remained, then verified removal cleaned up only the owned table. |
-| LuCI on Chromium in OpenWrt userspace | Passed at 360 px and 1280 px. Verified English and Russian, enrollment, safe alias rendering, blocking and unblock-all. |
-| Redmi AX6S and Safari on iPhone | Pending physical validation |
+| Syntax, translation completeness and privileged input handling | Passed |
+| Real nftables in an isolated Linux network | Passed IPv4 and IPv6 indefinite and timed blocks, other-client isolation, kernel expiry without LuCI, and preservation of the firewall4 table |
+| OpenWrt 25.12.5 and 25.12.6 x86_64 userspace | Passed v0.1.0 → v0.2.0 upgrade, existing alias and block preservation, icon and duration validation, simulated reboot before and after expiry, unblock-all and removal. Local containers used real nftables for app rules and omitted the unsupported stock reject expressions from their firewall fixture. |
+| LuCI in Chromium and WebKit on OpenWrt 25.12.5 userspace | Passed at 360, 390, 768 and 1440 px in both themes. Search, editing, timer expiry and emergency recovery were exercised. [Screenshots](docs/screenshots/README.md) |
+| OpenWrt 25.12.6 SDK for mediatek/mt7622 | Main and Russian APKs built with `SHA256SUMS`. |
+| Physical Redmi AX6S and physical iPhone Safari on v0.2.0 | Pending. See [hardware checklist](docs/TEST_PLAN.md). |
 
-## Remaining validation and limits
+## Operational limits
 
-- Run [the hardware checklist](docs/TEST_PLAN.md) on Redmi AX6S. It includes a real reboot, stock `fw4 check`, established sessions, LAN access, WAN topology and offloading variations, and package lifecycle checks.
-- Discovery is passive. The last confirmed time is shown when a reachable neighbor has kernel confirmation data.
-- Enforcement depends on the source MAC being visible and egress belonging to the configured stock `wan` zone. MAC changes, VPN or alternate gateways, third-party acceleration, and mobile data can bypass it. See [the architecture notes](ARCHITECTURE.md).
+After a reboot, timed blocks with saved wall-clock deadlines wait for the stock OpenWrt NTP synchronization event. Blocks that expired while the router was off stay clear. Timed blocks created before synchronization run in the current boot and get a persistent deadline on synchronization. Permanent blocks continue to use the v0.1.0 behavior.
+
+MAC randomization, gateways outside the configured WAN zone and acceleration that bypasses firewall processing remain outside the filtering scope.

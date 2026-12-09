@@ -13,12 +13,16 @@ for attempt in 1 2 3 4 5; do
 	[ -S /var/run/ubus/ubus.sock ] && break
 	sleep 1
 done
-rpcd &
-daemon=$!
-for attempt in 1 2 3 4 5; do
-	ubus -v list family-control | grep -q setBlocked && break
-	sleep 1
-done
+start_rpcd() {
+	rpcd &
+	daemon=$!
+	for attempt in 1 2 3 4 5; do
+		ubus -v list family-control 2>/dev/null | grep -q setBlocked && return
+		sleep 1
+	done
+	return 1
+}
+start_rpcd
 
 # The isolated fixture has simple, explicit device-based firewall zones.
 ip link add fcwan type veth peer name fcupstream
@@ -89,17 +93,80 @@ device_blocked false
 rpc setBlocked '{"mac":"02:00:00:00:00:01","blocked":true}' | error offload
 device_blocked false
 nft list table inet fw4 >/dev/null
+uci revert firewall
+rpc setBlocked '{"mac":"02:00:00:00:00:01","blocked":true}' | ok
+if [ -n "${FAMILY_CONTROL_UPGRADE_DIR:-}" ]; then
+	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.1.0-r1 '
+	apk add --allow-untrusted "$FAMILY_CONTROL_UPGRADE_DIR"/*.apk
+	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.2.0-r1 '
+	kill "$daemon"
+	wait "$daemon" || true
+	start_rpcd
+fi
+device_blocked true
+nft list table inet family_control >/dev/null
+rpc status | jsonfilter -e '@.devices[0].alias' | grep -qx 'Fixture <name>'
+rpc status | jsonfilter -e '@.devices[0].icon' | grep -qx device
+forever_key=family_control.d_020000000001
+rpc enroll '{"mac":"02:00:00:00:00:01","alias":"Renamed device","icon":"phone"}' | ok
+rpc status | jsonfilter -e '@.devices[0].icon' | grep -qx phone
+rpc enroll '{"mac":"02:00:00:00:00:01","alias":"ignored","icon":"../phone"}' | error input
+rpc status | jsonfilter -e '@.devices[0].alias' | grep -qx 'Renamed device'
+for bad in 0 -1 604801 2147483647 '"1800"' true null; do
+	rpc blockFor "{\"mac\":\"02:00:00:00:00:01\",\"seconds\":$bad}" | error input
+done
+device_blocked true
+
+# Timers created prior to NTP sync work within the current boot.
+rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":3}' | ok
+device_blocked true
+nft get element inet family_control timed_devices '{ 02:00:00:00:00:01 }' >/dev/null
+sleep 4
+# The kernel removes the timed element without an RPC call.
+if nft get element inet family_control timed_devices '{ 02:00:00:00:00:01 }' >/dev/null 2>&1; then
+	echo 'Timed element persisted beyond its deadline' >&2
+	exit 1
+fi
+device_blocked false
+rpc status | jsonfilter -e '@.health' | grep -qx ''
+
+rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":120}' | ok
+ACTION=stratum stratum=16 sh /etc/hotplug.d/ntp/95-family-control
+test ! -e /var/run/family-control.clock
+ACTION=stratum stratum=3 sh /etc/hotplug.d/ntp/95-family-control
+expiry="$(uci get "$forever_key.block_until")"
+# Simulate a reboot with persistent UCI but a different kernel boot ID.
+family-control retire
+uci set "$forever_key.block_boot=00000000-0000-0000-0000-000000000001"
+uci commit family_control
+rm -f /var/run/family-control.clock
+family-control activate
+device_blocked false
+rpc status | jsonfilter -e '@.devices[0].waitingForClock' | grep -qx true
+ACTION=periodic stratum=3 sh /etc/hotplug.d/ntp/95-family-control
+device_blocked true
+test "$(uci get "$forever_key.block_until")" = "$expiry"
+rpc status | jsonfilter -e '@.devices[0].remaining' | awk '$1 > 0 && $1 <= 120 { found=1 } END { exit !found }'
+
+# If the saved deadline passed while off, synchronization never reapplies it.
+family-control retire
+uci set "$forever_key.block_until=$(($(date +%s) - 5))"
+uci commit family_control
+rm -f /var/run/family-control.clock
+family-control activate
+ACTION=stratum stratum=3 sh /etc/hotplug.d/ntp/95-family-control
+device_blocked false
+rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":120}' | ok
+rpc unblockAll | ok
+device_blocked false
+test -z "$(uci -q get "$forever_key.block_until")"
+rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":120}' | ok
 if [ "$#" -gt 0 ]; then
-	uci revert firewall
-	rpc setBlocked '{"mac":"02:00:00:00:00:01","blocked":true}' | ok
-	if [ -n "${FAMILY_CONTROL_UPGRADE_APK:-}" ]; then
-		apk add --allow-untrusted "$FAMILY_CONTROL_UPGRADE_APK"
-		apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.1.0-r2 '
-		device_blocked true
-		nft list table inet family_control >/dev/null
-	fi
 	apk del luci-i18n-family-control-ru luci-app-family-control
-	! nft list table inet family_control 2>/dev/null
+	if nft list table inet family_control >/dev/null 2>&1; then
+		echo 'Family Control table survived package removal' >&2
+		exit 1
+	fi
 	nft list table inet fw4 >/dev/null
 fi
-printf '%s\n' 'OpenWrt firewall4, RPC, persistence and emergency recovery passed.'
+printf '%s\n' 'OpenWrt RPC, timers, upgrade, persistence and emergency recovery passed.'

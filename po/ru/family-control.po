@@ -3,14 +3,41 @@ msgstr ""
 "Language: ru\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-msgid "Block internet"
-msgstr "Заблокировать интернет"
+msgid "1 hour"
+msgstr "1 час"
 
-msgid "Block saved, enforcement unverified"
-msgstr "Блокировка сохранена, действие не подтверждено"
+msgid "15 minutes"
+msgstr "15 минут"
+
+msgid "2 hours"
+msgstr "2 часа"
+
+msgid "30 minutes"
+msgstr "30 минут"
+
+msgid "Add a device from the discovered list to manage its internet access."
+msgstr "Добавьте устройство из списка обнаруженных, чтобы управлять его доступом в интернет."
+
+msgid "Add device"
+msgstr "Добавить"
+
+msgid "Add device to controls"
+msgstr "Добавить под контроль"
+
+msgid "Block for"
+msgstr "Длительность блокировки"
+
+msgid "Block unverified"
+msgstr "Блокировка не подтверждена"
+
+msgid "Blocked"
+msgstr "Заблокировано"
 
 msgid "Cancel"
 msgstr "Отмена"
+
+msgid "Check the name, device type or duration."
+msgstr "Проверьте название, тип устройства или длительность."
 
 msgid "Could not apply the firewall rules."
 msgstr "Не удалось применить правила межсетевого экрана."
@@ -24,26 +51,41 @@ msgstr "Не удалось прочитать или сохранить нас�
 msgid "Could not remove the firewall rules."
 msgstr "Не удалось удалить правила межсетевого экрана."
 
+msgid "Custom duration"
+msgstr "Своя длительность"
+
+msgid "Desktop"
+msgstr "Компьютер"
+
+msgid "Device details"
+msgstr "Подробности"
+
+msgid "Device icon"
+msgstr "Иконка устройства"
+
 msgid "Device name"
 msgstr "Имя устройства"
+
+msgid "Device statistics"
+msgstr "Статистика устройств"
 
 msgid "Discovered"
 msgstr "Обнаружено в сети"
 
+msgid "Discovered devices"
+msgstr "Обнаруженные устройства"
+
 msgid "Discovery unavailable."
 msgstr "Обнаружение устройств недоступно."
 
-msgid "Enroll"
-msgstr "Зарегистрировать"
+msgid "Edit"
+msgstr "Изменить"
 
-msgid "Enroll device"
-msgstr "Зарегистрировать устройство"
-
-msgid "Enter a valid device MAC and a short name."
-msgstr "Введите корректный MAC-адрес и короткое имя устройства."
+msgid "Edit device"
+msgstr "Изменить устройство"
 
 msgid "Family Control"
-msgstr "Родительский контроль"
+msgstr "Family Control"
 
 msgid "Family Control is busy. Try again."
 msgstr "Служба занята. Повторите попытку."
@@ -54,35 +96,86 @@ msgstr "Firewall4 недоступен."
 msgid "Flow offloading is enabled. Family Control cannot verify blocking."
 msgstr "Включено ускорение потоков. Подтвердить блокировку невозможно."
 
-msgid "No Family Control block"
-msgstr "Родительский контроль не ограничивает доступ"
+msgid "Game console"
+msgstr "Игровая приставка"
 
-msgid "No address observed"
-msgstr "IP-адрес неизвестен"
+msgid "IPv4 addresses"
+msgstr "Адреса IPv4"
 
-msgid "No devices found."
-msgstr "Устройства не найдены."
+msgid "IPv6 addresses"
+msgstr "Адреса IPv6"
+
+msgid "Internet off"
+msgstr "Интернет отключён"
+
+msgid "Internet on"
+msgstr "Интернет разрешён"
+
+msgid "Laptop"
+msgstr "Ноутбук"
+
+msgid "Last confirmed online"
+msgstr "Последнее подтверждение в сети"
+
+msgid "MAC address"
+msgstr "MAC-адрес"
+
+msgid "Manage internet access for devices on your network."
+msgstr "Управляйте доступом в интернет для устройств в вашей сети."
+
+msgid "Managed"
+msgstr "Под контролем"
+
+msgid "Managed devices"
+msgstr "Устройства под контролем"
+
+msgid "Minutes (1–10,080)"
+msgstr "Минуты (1–10 080)"
+
+msgid "Network name"
+msgstr "Имя в сети"
+
+msgid "No additional devices found."
+msgstr "Других устройств не обнаружено."
+
+msgid "No discovered devices match your search."
+msgstr "По этому запросу ничего не найдено среди обнаруженных устройств."
+
+msgid "No managed devices match your search."
+msgstr "По этому запросу ничего не найдено среди управляемых устройств."
 
 msgid "No supported WAN interface was found in the wan firewall zone."
 msgstr "В зоне wan не найден поддерживаемый WAN-интерфейс."
 
+msgid "On the network"
+msgstr "В сети"
+
+msgid "Other device"
+msgstr "Другое устройство"
+
+msgid "Phone"
+msgstr "Телефон"
+
 msgid "Refresh"
 msgstr "Обновить"
-
-msgid "Rename"
-msgstr "Переименовать"
-
-msgid "Rename device"
-msgstr "Переименовать устройство"
-
-msgid "Restore internet"
-msgstr "Вернуть доступ в интернет"
 
 msgid "Save"
 msgstr "Сохранить"
 
 msgid "Saved."
 msgstr "Сохранено."
+
+msgid "Search by name, IP or MAC"
+msgstr "Поиск по названию, IP или MAC"
+
+msgid "Search devices"
+msgstr "Поиск устройств"
+
+msgid "TV"
+msgstr "Телевизор"
+
+msgid "Tablet"
+msgstr "Планшет"
 
 msgid "The Family Control service is stopped."
 msgstr "Служба родительского контроля остановлена."
@@ -93,17 +186,38 @@ msgstr "Активные правила отличаются от сохранё
 msgid "The lan firewall zone could not be read."
 msgstr "Не удалось прочитать конфигурацию зоны lan."
 
+msgid "The router clock could not be synchronized."
+msgstr "Не удалось синхронизировать время роутера."
+
 msgid "This device is no longer enrolled."
 msgstr "Устройство больше не зарегистрировано."
+
+msgid "This restores internet access for all managed devices and cancels their timers."
+msgstr "Интернет будет снова доступен на всех управляемых устройствах. Таймеры будут отменены."
+
+msgid "Time remaining"
+msgstr "Осталось"
+
+msgid "Timed blocks from before the reboot resume after the router synchronizes its clock."
+msgstr "Временные блокировки, заданные до перезагрузки, возобновятся после синхронизации часов роутера."
+
+msgid "Turn off internet"
+msgstr "Отключить интернет"
+
+msgid "Turn on internet"
+msgstr "Включить интернет"
 
 msgid "Unblock all"
 msgstr "Снять все блокировки"
 
-msgid "Verify the device MAC before enrolling it. Private MAC changes and alternate routes can bypass blocking."
-msgstr "Перед регистрацией проверьте MAC-адрес устройства. Смена частного MAC-адреса и альтернативные маршруты позволяют обойти блокировку."
+msgid "Unblock all devices?"
+msgstr "Снять все блокировки?"
 
-msgid "WAN block active"
-msgstr "Доступ через WAN заблокирован"
+msgid "Until turned on"
+msgstr "Бессрочно"
 
-msgid "Last confirmed online"
-msgstr "Последнее подтверждение в сети"
+msgid "Waiting for router time"
+msgstr "Ожидание синхронизации"
+
+msgid "Unnamed device"
+msgstr "Устройство без имени"

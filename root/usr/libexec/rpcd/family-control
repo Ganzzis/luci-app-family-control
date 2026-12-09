@@ -9,7 +9,7 @@ invalid() {
 
 case "$1:$#" in
 	list:1)
-		printf '%s\n' '{"status":{},"discover":{},"enroll":{"mac":"String","alias":"String"},"setBlocked":{"mac":"String","blocked":false},"unblockAll":{}}'
+		printf '%s\n' '{"status":{},"discover":{},"enroll":{"mac":"String","alias":"String","icon":"String"},"setBlocked":{"mac":"String","blocked":false},"blockFor":{"mac":"String","seconds":0},"unblockAll":{}}'
 		exit 0 ;;
 	call:2) ;;
 	*) invalid ;;
@@ -18,7 +18,7 @@ esac
 case "$2" in
 	status|discover) exec /usr/sbin/family-control "$2" ;;
 	unblockAll) exec /usr/sbin/family-control unblock-all ;;
-	enroll|setBlocked) ;;
+	enroll|setBlocked|blockFor) ;;
 	*) invalid ;;
 esac
 
@@ -32,7 +32,17 @@ case "$2" in
 		json_get_type alias_type alias
 		[ "$alias_type" = string ] || invalid
 		json_get_var alias alias
+		if json_get_type icon_type icon; then
+			[ "$icon_type" = string ] || invalid
+			json_get_var icon icon
+			exec /usr/sbin/family-control enroll "$mac" "$alias" "$icon"
+		fi
 		exec /usr/sbin/family-control enroll "$mac" "$alias" ;;
+	blockFor)
+		json_get_type seconds_type seconds
+		[ "$seconds_type" = int ] || invalid
+		json_get_var seconds seconds
+		exec /usr/sbin/family-control block-for "$mac" "$seconds" ;;
 	setBlocked)
 		json_get_type blocked_type blocked
 		[ "$blocked_type" = boolean ] || invalid

@@ -30,18 +30,41 @@ zone_devices() {
 		}'
 }
 
+valid_icon() {
+	case "$1" in
+		device|phone|tablet|laptop|desktop|tv|console) return 0 ;;
+		*) return 1 ;;
+	esac
+}
+
+valid_seconds() {
+	case "$1" in ''|0*|*[!0-9]*) return 1 ;; esac
+	[ "${#1}" -le 6 ] && [ "$1" -le 604800 ]
+}
+
+decimal() {
+	case "$1" in ''|0[0-9]*|*[!0-9]*) return 1 ;; esac
+	[ "${#1}" -le 10 ]
+}
+
 render_chain() {
-	local macs="$1" wan="$2" interfaces device
-	[ -n "$macs" ] || return 0
+	local macs="$1" wan="$2" timed="${3:-}" interfaces device
+	[ -n "$macs$timed" ] || return 0
 	[ -n "$wan" ] || return 1
 	interfaces=
 	for device in $wan; do
 		interfaces="${interfaces:+$interfaces, }\"$device\""
 	done
-	cat <<RULES
- chain forward {
-  type filter hook forward priority -1; policy accept;
-  oifname { $interfaces } ether saddr { $macs } counter drop
- }
-RULES
+	if [ -n "$timed" ]; then
+		printf '%s\n' ' set timed_devices {' '  type ether_addr;' '  flags timeout;'
+		printf '  elements = { %s };\n }\n' "$timed"
+	fi
+	printf '%s\n' ' chain forward {' '  type filter hook forward priority -1; policy accept;'
+	if [ -n "$macs" ]; then
+		printf '  oifname { %s } ether saddr { %s } counter drop\n' "$interfaces" "$macs"
+	fi
+	if [ -n "$timed" ]; then
+		printf '  oifname { %s } ether saddr @timed_devices counter drop\n' "$interfaces"
+	fi
+	printf '%s\n' ' }'
 }
