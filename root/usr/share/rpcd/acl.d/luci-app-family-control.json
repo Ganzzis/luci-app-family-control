@@ -1,0 +1,7 @@
+{
+	"luci-app-family-control": {
+		"description": "Manage Family Control",
+		"read": { "ubus": { "family-control": [ "status", "discover" ] } },
+		"write": { "ubus": { "family-control": [ "enroll", "setBlocked", "unblockAll" ] } }
+	}
+}

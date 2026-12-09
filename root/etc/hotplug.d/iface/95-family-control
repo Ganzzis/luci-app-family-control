@@ -1,0 +1,6 @@
+case "$ACTION" in
+	ifup|ifupdate|ifdown)
+		if /etc/init.d/family-control enabled; then
+			/usr/sbin/family-control reconcile >/dev/null
+		fi ;;
+esac

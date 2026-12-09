@@ -14,3 +14,11 @@ This checklist must be completed before publishing an install one-liner.
 10. Test UI with Safari on a small iPhone screen.
 
 Record outcomes and explicit untested cases in the PR.
+
+## Before the hardware run
+
+GitHub Actions builds the application and Russian translation APKs with the OpenWrt 25.12.6 mt7622 SDK and publishes the pair and `SHA256SUMS` as a workflow artifact. Verify the artifact checksums and confirm the router model and package architecture. Keep a second local administration device and a root shell available.
+
+Run `fw4 check` with the router's existing firewall settings before testing. Compare firewall configuration before and after the lifecycle checks. On upgrade, verify that aliases and block flags persist. On removal, verify that the package's table disappears and the existing fw4 table still enforces the router's policy.
+
+For emergency recovery on the test router, run `family-control unblock-all` in the local root shell. Confirm that the owned table disappears immediately and that the blocks stay cleared after a reboot. If using a custom WAN zone or third-party accelerator, record it separately from the stock configuration.

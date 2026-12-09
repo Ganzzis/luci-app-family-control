@@ -1,0 +1,41 @@
+#!/bin/sh
+
+. /usr/share/libubox/jshn.sh
+
+invalid() {
+	printf '%s\n' '{"ok":false,"error":"input"}'
+	exit 0
+}
+
+case "$1:$#" in
+	list:1)
+		printf '%s\n' '{"status":{},"discover":{},"enroll":{"mac":"String","alias":"String"},"setBlocked":{"mac":"String","blocked":false},"unblockAll":{}}'
+		exit 0 ;;
+	call:2) ;;
+	*) invalid ;;
+esac
+
+case "$2" in
+	status|discover) exec /usr/sbin/family-control "$2" ;;
+	unblockAll) exec /usr/sbin/family-control unblock-all ;;
+	enroll|setBlocked) ;;
+	*) invalid ;;
+esac
+
+payload="$(cat)"
+json_load "$payload" || invalid
+json_get_type mac_type mac
+[ "$mac_type" = string ] || invalid
+json_get_var mac mac
+case "$2" in
+	enroll)
+		json_get_type alias_type alias
+		[ "$alias_type" = string ] || invalid
+		json_get_var alias alias
+		exec /usr/sbin/family-control enroll "$mac" "$alias" ;;
+	setBlocked)
+		json_get_type blocked_type blocked
+		[ "$blocked_type" = boolean ] || invalid
+		json_get_var blocked blocked
+		exec /usr/sbin/family-control set-blocked "$mac" "$blocked" ;;
+esac

@@ -1,16 +1,31 @@
-# Architecture decision record (draft)
+# Family Control v0.1.0
 
-## Design
-- LuCI JS frontend for selection, state, and actions.
-- Persistent managed-device configuration in dedicated UCI package `family_control`.
-- Minimal privileged backend registered through rpcd/ubus with narrowly scoped ACL.
-- firewall4/nftables integration via dedicated files or UCI-managed entries, never replacing the global firewall.
-- A local CLI command `family-control unblock-all` to remove only our blocks.
-- Separate OpenWrt packages as needed: core and LuCI frontend.
-- OpenWrt 25.12 uses APK. Older OpenWrt distributions may need other packaging.
+## Discovery and local administration
 
-## Critical validation before coding firewall rules
-OpenWrt firewall4's include points and chain names must be verified against a target runtime, including nft syntax validation via `fw4 check`. MAC-based filtering is effective only where the packet's ingress MAC is observable; routed/VLAN paths and masquerading can change behavior. Prefer a supported fw4 mechanism if validated. nftable edits must not rely on arbitrary global chain flushes.
+LuCI uses its existing authentication and a dedicated rpcd ACL. Read access covers status and discovery. Write access covers enrollment, per-device blocks and emergency recovery. The RPC object validates parameter types. The privileged CLI validates action names, argument counts, unicast MAC addresses and aliases. The UI displays names and addresses as text.
 
-## Implementation constraints
-No unconditional install scripts piped from a mutable branch into a root shell. Release artifacts should be versioned and checksummed. Do not promise universal compatibility before testing on a target device.
+Discovery combines IPv4 ARP and IPv6 neighbor entries on the devices firewall4 renders for zone `lan` with leases from the first dnsmasq instance. Entries merge by normalized MAC. A DHCP lease expiration and a neighbor cache state do not provide a reliable last-seen timestamp, so v0.1 does not display one. Discovery is passive and can miss idle devices.
+
+Enrollment writes named device sections to `/etc/config/family_control`. The router retains aliases and block preferences across boot and package upgrades. The CLI serializes operations with `flock` and uses a private UCI staging directory. A block request checks and applies the complete nft transaction, then commits UCI. A failed commit triggers restoration from the saved policy. At boot and on interface events the service rebuilds the active policy from UCI.
+
+## Firewall placement and scope
+
+Family Control owns the `inet family_control` table. Its forward hook uses priority `-1`, ahead of firewall4's filter priority `0` and established/related acceptance. There is one drop rule matching Ethernet source MAC and the outgoing interface for routed IPv4 and IPv6. Egress interfaces come from the literal `wan_devices` definition in `fw4 print`, including interfaces assigned to `wan` for dual stack. Router input and output and forwarding to LAN interfaces are outside the rule. Router DNS can still answer. The rule drops outgoing packets from the managed MAC, including packets from established connections that traverse the forward hook.
+
+Each change validates its transaction with `nft -c` and then applies it atomically. Ordinary firewall4 reloads replace `inet fw4` and leave this separate table in place. If WAN zone membership changes without an interface event, reload the Family Control service to reconcile it. A global nftables flush also requires service reconciliation. The status view compares the active table's policy fingerprint with the desired configuration.
+
+Family Control refuses to apply nonempty block lists with software or hardware flow offloading enabled. A flowtable can bypass the forward hook. The UI reports an error if offloading is detected while blocks are saved. The service never edits offloading settings. Scoped enforcement assumes stock firewall4, a `wan` zone with explicit devices, and a visible Ethernet source MAC. A randomized MAC, routing through another gateway, a local or alternate-zone tunnel, bridged traffic and mobile data can bypass the control. Third-party acceleration is outside the tested scope.
+
+## Recovery and package lifecycle
+
+The local root command `family-control unblock-all` deletes the owned table immediately and clears all saved block flags, preserving device names. It clears the active table even if the configuration cannot be read. In that case the command reports the persistence error. Stopping the service removes the table and suspends policy application until the service is started. Removal uses the same cleanup before the package files are deleted. The package declares its dedicated UCI file as an APK conffile. Back it up if you intend to retain enrollment across removal and reinstall.
+
+The package writes no firewall UCI configuration. Package scripts use OpenWrt's service lifecycle and reload rpcd to register or remove the app's RPC object. The locally built APKs and checksums are test artifacts.
+
+## Upstream references
+
+- [OpenWrt 25.12.6 mt7622 SDK and release artifacts](https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/mt7622/)
+- [Redmi AX6S target definition](https://github.com/openwrt/openwrt/blob/v25.12.6/target/linux/mediatek/image/mt7622.mk)
+- [firewall4 ruleset template](https://github.com/openwrt/firewall4/blob/master/root/usr/share/firewall4/templates/ruleset.uc)
+- [OpenWrt APK package lifecycle](https://github.com/openwrt/openwrt/blob/v25.12.6/include/package-pack.mk)
+- [LuCI package and translation conventions](https://github.com/openwrt/luci/blob/openwrt-25.12/luci.mk)

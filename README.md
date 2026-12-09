@@ -1,11 +1,10 @@
 # OpenWrt Family Control
 
-A small local-first parental internet-access control project for OpenWrt.
+Local parental controls for LuCI on OpenWrt 25.12.x. Enroll a home-network device by MAC address, give it a name, and manage its routed IPv4 and IPv6 internet access. English and Russian are available through LuCI's language settings.
 
-**Status: design phase; there is no installable release yet.** Do not run installation commands on a production router.
+**v0.1.0 is a test build.** The initial hardware target is Xiaomi Redmi Router AX6S, `mediatek/mt7622`, `aarch64_cortex-a53`. Use the hardware validation plan on a spare router or an isolated test network.
 
-The initial target is OpenWrt 25.12.x with LuCI, firewall4 and APK. The intended MVP provides manual allow/block for selected home-network devices and safe reversal of changes.
-
-It cannot disable cellular internet on a child's iPhone. Changing a device MAC, alternate routes, VPNs and some offloading/topology configurations can affect enforcement.
-
-See [SPECIFICATION.md](SPECIFICATION.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+- [Development status](DEVELOPMENT_STATUS.md)
+- [Hardware validation](docs/TEST_PLAN.md)
+- [Product requirements](SPECIFICATION.md)
+- [Firewall scope, package lifecycle and recovery](ARCHITECTURE.md)
