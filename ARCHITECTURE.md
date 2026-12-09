@@ -4,7 +4,7 @@
 
 LuCI uses its existing authentication and a dedicated rpcd ACL. Read access covers status and discovery. Write access covers enrollment, per-device blocks and emergency recovery. The RPC object validates parameter types. The privileged CLI validates action names, argument counts, unicast MAC addresses and aliases. The UI displays names and addresses as text.
 
-Discovery combines IPv4 ARP and IPv6 neighbor entries on the devices firewall4 renders for zone `lan` with leases from the first dnsmasq instance. Entries merge by normalized MAC. A DHCP lease expiration and a neighbor cache state do not provide a reliable last-seen timestamp, so v0.1 does not display one. Discovery is passive and can miss idle devices.
+Discovery combines IPv4 ARP and IPv6 neighbor entries on the devices firewall4 renders for zone `lan` with leases from the first dnsmasq instance. Entries merge by normalized MAC. For reachable neighbors, LuCI shows when the kernel last confirmed reachability, using the age reported by iproute2. Lease-only and other entries have no timestamp. Discovery is passive and can miss idle devices.
 
 Enrollment writes named device sections to `/etc/config/family_control`. The router retains aliases and block preferences across boot and package upgrades. The CLI serializes operations with `flock` and uses a private UCI staging directory. A block request checks and applies the complete nft transaction, then commits UCI. A failed commit triggers restoration from the saved policy. At boot and on interface events the service rebuilds the active policy from UCI.
 

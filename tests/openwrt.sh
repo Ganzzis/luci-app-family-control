@@ -62,9 +62,10 @@ device_blocked() { rpc status | jsonfilter -e '@.devices[0].blocked' | grep -qx 
 
 rpc status | ok
 printf '0 02:00:00:00:00:01 192.0.2.2 fixture *\n' > /tmp/dhcp.leases
-ip neigh replace 192.0.2.2 lladdr 02:00:00:00:00:01 dev fclan nud permanent
+ip neigh replace 192.0.2.2 lladdr 02:00:00:00:00:01 dev fclan nud reachable
 ip -6 neigh replace 2001:db8:1::2 lladdr 02:00:00:00:00:01 dev fclan nud permanent
 rpc discover | jsonfilter -e '@.observations[*].address' | grep -qx '2001:db8:1::2'
+rpc discover | jsonfilter -e '@.observations[*].lastSeenAgo' | grep -Eq '^[0-9]+$'
 rpc discover | jsonfilter -e '@.observations[*].hostname' | grep -qx fixture
 rpc enroll '{"mac":"invalid","alias":"fixture"}' | error input
 rpc setBlocked '{"mac":"02:00:00:00:00:01","blocked":true}' | error unknown

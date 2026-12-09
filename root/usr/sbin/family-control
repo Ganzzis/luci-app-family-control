@@ -140,21 +140,30 @@ status() {
 }
 
 discover() {
-	local printed lan device address label mac rest expiry leases
+	local printed lan device address label mac rest expiry leases age stats
 	printed="$(fw4 print 2>/dev/null)" || fail firewall
 	lan="$(zone_devices "$printed" lan)" || fail lan
 	json_init
 	json_add_boolean ok 1
 	json_add_array observations
 	for device in $lan; do
-		ip neigh show dev "$device" 2>/dev/null > "$work/neighbors"
+		ip -s neigh show dev "$device" 2>/dev/null > "$work/neighbors"
 		while read -r address rest; do
 			case " $rest " in *" lladdr "*) ;; *) continue ;; esac
 			mac=${rest#*lladdr }
 			mac=${mac%% *}
 			valid_mac "$mac" || continue
 			case "$rest" in *FAILED*|*INCOMPLETE*) continue ;; esac
-			observation "$mac" "$address" ""
+			age=
+			case " $rest " in
+				*" used "*" REACHABLE "*)
+					stats=${rest#* used }
+					stats=${stats%% *}
+					age=${stats#*/}
+					age=${age%%/*}
+					case "$age" in ''|*[!0-9]*) age= ;; esac ;;
+			esac
+			observation "$mac" "$address" "" "$age"
 		done < "$work/neighbors"
 	done
 	leases="$(uci -q get "dhcp.@dnsmasq[0].leasefile")"
@@ -175,6 +184,9 @@ observation() {
 	json_add_string mac "$1"
 	json_add_string address "$2"
 	json_add_string hostname "$3"
+	if [ -n "$4" ]; then
+		json_add_int lastSeenAgo "$4"
+	fi
 	json_close_object
 }
 

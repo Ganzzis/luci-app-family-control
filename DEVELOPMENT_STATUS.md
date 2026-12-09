@@ -25,5 +25,5 @@
 ## Remaining validation and limits
 
 - Run [the hardware checklist](docs/TEST_PLAN.md) on Redmi AX6S. It includes a real reboot, stock `fw4 check`, established sessions, LAN access, WAN topology and offloading variations, and package lifecycle checks.
-- Discovery is passive. The available lease and neighbor data do not provide a reliable last-seen timestamp.
+- Discovery is passive. The last confirmed time is shown when a reachable neighbor has kernel confirmation data.
 - Enforcement depends on the source MAC being visible and egress belonging to the configured stock `wan` zone. MAC changes, VPN or alternate gateways, third-party acceleration, and mobile data can bypass it. See [the architecture notes](ARCHITECTURE.md).

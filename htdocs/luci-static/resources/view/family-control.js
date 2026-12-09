@@ -54,6 +54,8 @@ function mergeDevices(saved, observations) {
 			device.addresses.add(item.address);
 		if (item.hostname)
 			device.hostname = item.hostname;
+		if (Number.isInteger(item.lastSeenAgo))
+			device.lastSeenAgo = Math.min(device.lastSeenAgo ?? Infinity, item.lastSeenAgo);
 	}
 	return Array.from(devices.values()).sort((a, b) => a.mac.localeCompare(b.mac));
 }
@@ -136,10 +138,16 @@ return view.extend({
 					? (health ? _('Block saved, enforcement unverified') : _('WAN block active'))
 					: _('No Family Control block');
 
+			const lastSeen = device.lastSeenAgo == null ? '' : E('p', [
+				_('Last confirmed online'), ' · ',
+				new Date(Date.now() - device.lastSeenAgo * 1000).toLocaleString(document.documentElement.lang || undefined)
+			]);
+
 			return E('section', { class: 'cbi-section', style: 'min-width:0; overflow-wrap:anywhere' }, [
 				E('h3', [ title ]),
 				E('p', [ device.mac, device.hostname && device.hostname !== title ? ' · ' + device.hostname : '' ]),
 				E('p', [ Array.from(device.addresses).join(', ') || _('No address observed') ]),
+				lastSeen,
 				E('p', [ access ]),
 				E('div', { style: 'display:flex; flex-wrap:wrap; gap:.5rem' }, controls)
 			]);

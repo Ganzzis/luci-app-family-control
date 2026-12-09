@@ -104,3 +104,6 @@ msgstr "Перед регистрацией проверьте MAC-адрес у
 
 msgid "WAN block active"
 msgstr "Доступ через WAN заблокирован"
+
+msgid "Last confirmed online"
+msgstr "Последнее подтверждение в сети"
