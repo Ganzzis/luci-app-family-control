@@ -18,7 +18,8 @@
 | Real nftables in an isolated Linux network | Passed IPv4 and IPv6 block/restore, unaffected peer and LAN/router access, and persistence across replacement of the fw4 table |
 | OpenWrt 25.12.6 x86_64 userspace | Passed discovery, RPC input validation, UCI persistence, service restart, offload detection and unblock-all. The container kernel lacks the nft reject expression used by stock fw4, so the local fixture omits the stock reject lines. Family Control rules were checked and applied with real nftables. |
 | OpenWrt SDK 25.12.6, mediatek/mt7622 | Main and Russian translation APKs built. Inspected both APK manifests and verified their checksums. |
-| APK install and remove in OpenWrt 25.12.6 x86_64 userspace | Passed. Upgrade verification is tracked separately. |
+| APK install, upgrade and removal in OpenWrt 25.12.6 x86_64 userspace | Passed. Upgraded from r1 to a test-only r2, verified the saved block and live table remained, then verified removal cleaned up only the owned table. |
+| LuCI on Chromium in OpenWrt userspace | Passed at 360 px and 1280 px. Verified English and Russian, enrollment, safe alias rendering, blocking and unblock-all. |
 | Redmi AX6S and Safari on iPhone | Pending physical validation |
 
 ## Remaining validation and limits
