@@ -1,6 +1,6 @@
 ## v0.2.1 release preparation
 
-The owner reports successful physical acceptance on Redmi AX6S, OpenWrt 25.12.5, Linux 6.12.94, with Forkop and iPhone Safari, including upgrade, timers, local access, device removal and reboot persistence. Earlier stand tests below describe the previous candidate. The one-command installer has been implemented and passed shell syntax, help output and existing static tests. Release signing and installer lifecycle verification are separate gates.
+The owner reports successful physical acceptance on Redmi AX6S, OpenWrt 25.12.5, Linux 6.12.94, with Forkop and iPhone Safari, including upgrade, timers, local access, device removal and reboot persistence. Earlier stand tests below describe the previous candidate. The installer passed an OpenWrt 25.12.5 x86_64 container lifecycle with signed fixture manifests and the genuine v0.2.0 and v0.2.1 APK pairs. Coverage includes repeat install, upgrade, migration without a local APK cache, settings, rollback, removal, invalid signatures, interrupted and corrupt downloads, unsupported platform/release, disk space, dependency failure and concurrent installer locking. The CI SDK job repeats the fixture. The test signing key is disposable. Durable release signing, metadata approval and explicit permission to open the repository remain release gates. [Signing procedure](docs/RELEASE_SIGNING.md)
 
 # Development status
 

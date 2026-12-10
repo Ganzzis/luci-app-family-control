@@ -46,7 +46,12 @@ release=$(release_value DISTRIB_RELEASE)
 target=$(release_value DISTRIB_TARGET)
 arch=$(apk --print-arch)
 model=$(cat /tmp/sysinfo/model 2>/dev/null || printf unknown)
-current_version() { apk info -v "$app" 2>/dev/null | sed -n "s/^$app-\([0-9][0-9.]*-r[0-9][0-9]*\)$/\1/p"; }
+installed_version() {
+	apk list --installed "$1" 2>/dev/null |
+		sed -n "s/^$1-\([0-9][0-9.]*-r[0-9][0-9]*\) .*/\1/p"
+}
+current_version() { installed_version "$app"; }
+
 current=$(current_version)
 say "Family Control | $model | OpenWrt $release | $target | $arch" "Family Control | $model | OpenWrt $release | $target | $arch"
 say "Installed: ${current:-none}" "Установленная версия: ${current:-нет}"
@@ -125,7 +130,7 @@ overlay=/overlay
 space /tmp 2048 && space "$overlay" 4096 ||
 	die 'Not enough space in /tmp or overlay.' 'Недостаточно места в /tmp или overlay.'
 
-fetch() { wget -q -T 40 -O "$2" "$1"; }
+fetch() ( ulimit -f 8192; wget -q -T 40 -O "$2" "$1" )
 validate() {
 	dir=$1
 	usign -V -p "$temp/release.pub" -m "$dir/family-control.manifest" -x "$dir/family-control.manifest.sig" >/dev/null ||
@@ -186,7 +191,7 @@ else
 		die 'Release version mismatch.' 'Версия релиза не совпадает.'
 fi
 
-if [ "$current" = "$desired" ] && apk info -e "$lang" >/dev/null 2>&1; then
+if [ "$current" = "$desired" ] && [ "$(installed_version "$lang")" = "$desired" ]; then
 	/usr/sbin/family-control status | jsonfilter -e '@.ok' | grep -qx true ||
 		die 'The installed backend is unhealthy.' 'Установленная служба не отвечает.'
 	say 'Family Control already installed. LuCI: /cgi-bin/luci/admin/services/family-control' \
@@ -207,6 +212,8 @@ if [ -n "$current" ]; then
 		cp "$temp/prior/"* "$state/$current/"
 	fi
 fi
+space /tmp 1024 && space "$overlay" 4096 ||
+	die 'Not enough space to stage installation and recovery.' 'Недостаточно места для установки и отката.'
 backup_config
 mkdir -p "$state/$desired"
 if [ "$candidate" != "$state/$desired" ]; then cp "$candidate/"* "$state/$desired/"; fi
@@ -218,7 +225,7 @@ apk add luci-base firewall4 flock ip-tiny jshn ||
 	die 'Dependency installation failed. Family Control packages were not changed.' 'Ошибка установки зависимостей. Пакеты Family Control не изменены.'
 if restore_packages "$state/$desired" &&
 	[ "$(current_version)" = "$desired" ] &&
-	[ "$(apk info -v "$lang")" = "$lang-$desired" ] &&
+	[ "$(installed_version "$lang")" = "$desired" ] &&
 	/usr/sbin/family-control status | jsonfilter -e '@.ok' | grep -qx true; then
 	if [ -n "$current" ] && [ "$current" != "$desired" ]; then printf '%s\n' "$current" > "$state/previous"; fi
 	say "Installed $desired. LuCI: /cgi-bin/luci/admin/services/family-control" \

@@ -60,6 +60,9 @@ find root -type f \( -name '*.sh' -o -perm -100 \) -exec sh -c 'for file do sh -
 sh -n root/etc/hotplug.d/iface/95-family-control
 sh -n root/etc/hotplug.d/ntp/95-family-control
 sh -n tests/luci-fixture.sh
+sh -n install.sh
+sh -n tests/installer.sh
+sh -n scripts/sign-install-manifest.sh
 sh -n tests/proxy.sh
 node --check tests/prototype.cjs
 bash -n scripts/build-sdk.sh

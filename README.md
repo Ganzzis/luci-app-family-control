@@ -6,7 +6,9 @@ Family Control is a local LuCI app for managing when household devices can reach
 
 No account, telemetry or external dashboard assets are required. The router's existing LuCI login protects the app.
 
-## Test build
+## Installer and test build
+
+The installer is being verified for the signed v0.2.1 release. Its trust and release preparation are described in [release signing](docs/RELEASE_SIGNING.md).
 
 **v0.2.1-r1 is intended for controlled testing.** The current SDK target is OpenWrt 25.12.x with APK, LuCI and firewall4. The initial hardware target is Xiaomi Redmi Router AX6S (`mediatek/mt7622`, `aarch64_cortex-a53`). The built artifacts and exact verification results are listed in the [development status](DEVELOPMENT_STATUS.md). Consult the [platform and network limits](docs/INSTALLATION.md#platform-and-network-limits) before testing.
 
