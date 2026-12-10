@@ -40,6 +40,22 @@ test -z "$(zone_devices "$sample" guest)"
 ! zone_devices 'define wan_devices = "eth*"' wan
 ! zone_devices 'define wan_devices = "eth1"; flush ruleset' wan
 
+routes4='192.0.2.0/24 dev br-lan proto kernel scope link src 192.0.2.1
+198.51.100.0/24 dev eth1 proto kernel scope link src 198.51.100.1
+203.0.113.0/25 dev br-lan.10 proto kernel scope link src 203.0.113.1
+0.0.0.0/0 dev br-lan proto kernel'
+routes6='2001:db8:1::/64 dev br-lan proto kernel metric 256
+2001:db8:2::/64 dev eth1 proto kernel metric 256
+2001:db8:3::/64 dev br-lan.10 proto kernel metric 256
+::/0 dev br-lan proto kernel metric 256'
+test "$(connected_prefixes "$routes4" eth1 4)" = 192.0.2.0/24,203.0.113.0/25
+test "$(connected_prefixes "$routes6" eth1 6)" = 2001:db8:1::/64,2001:db8:3::/64
+
+addr4='3: eth1    inet 198.51.100.1/24 brd 198.51.100.255 scope global eth1'
+addr6='3: eth1    inet6 2001:db8:2::1/64 scope global'
+test "$(connected_prefixes "$routes4" eth1 4 "$addr4")" = 192.0.2.0/24,198.51.100.1,203.0.113.0/25
+test "$(connected_prefixes "$routes6" eth1 6 "$addr6")" = 2001:db8:1::/64,2001:db8:2::1,2001:db8:3::/64
+
 find root -type f \( -name '*.sh' -o -perm -100 \) -exec sh -c 'for file do sh -n "$file" || exit; done' _ {} +
 sh -n root/etc/hotplug.d/iface/95-family-control
 sh -n root/etc/hotplug.d/ntp/95-family-control

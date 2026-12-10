@@ -66,7 +66,8 @@ probe "$client_pid" 4 203.0.113.2
 probe "$client_pid" 6 2001:db8:3::2
 {
 	printf '%s\n' 'add table inet family_control' 'delete table inet family_control' 'table inet family_control {'
-	render_chain 02:00:00:00:00:01 uplink
+	render_rules 02:00:00:00:00:01 uplink '' client \
+		'192.0.2.0/24,198.51.100.0/24,203.0.113.1' '2001:db8:1::/64,2001:db8:2::/64,2001:db8:3::1'
 	printf '}\n'
 } > "$rules"
 nft -c -f "$rules"
@@ -80,6 +81,8 @@ probe "$other_pid" 4 203.0.113.2
 probe "$other_pid" 6 2001:db8:3::2
 probe "$client_pid" 4 192.0.2.1
 probe "$client_pid" 6 2001:db8:1::1
+probe "$client_pid" 4 203.0.113.1
+probe "$client_pid" 6 2001:db8:3::1
 probe "$client_pid" 4 198.51.100.2
 probe "$client_pid" 6 2001:db8:2::2
 nft flush table inet fw4
@@ -93,7 +96,8 @@ probe "$client_pid" 4 203.0.113.2
 probe "$client_pid" 6 2001:db8:3::2
 {
 	printf '%s\n' 'table inet family_control {'
-	render_chain '' uplink '02:00:00:00:00:01 timeout 8s'
+	render_rules '' uplink '02:00:00:00:00:01 timeout 8s' client \
+		'192.0.2.0/24,198.51.100.0/24,203.0.113.1' '2001:db8:1::/64,2001:db8:2::/64,2001:db8:3::1'
 	printf '}\n'
 } > "$rules"
 nft -c -f "$rules"

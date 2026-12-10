@@ -66,8 +66,11 @@ clear_runtime() {
 inspect() {
 	health=
 	wan=
+	lan=
+	local4=
+	local6=
 	[ -n "$macs$timed" ] || return 0
-	local rendered active
+	local rendered active routes4 routes6 addresses4 addresses6 option
 	active="$(nft list table inet fw4 2>/dev/null)" || { health=firewall; return; }
 	rendered="$(fw4 print 2>/dev/null)" || { health=firewall; return; }
 	if printf '%s\n%s\n' "$active" "$rendered" | grep -Eq '^[[:space:]]*flowtable[[:space:]]'; then
@@ -80,7 +83,15 @@ inspect() {
 		esac
 	done
 	wan="$(zone_devices "$rendered" wan)" || { health=wan; return; }
-	[ -n "$wan" ] || health=wan
+	[ -n "$wan" ] || { health=wan; return; }
+	lan="$(zone_devices "$rendered" lan)" || { health=lan; return; }
+	[ -n "$lan" ] || { health=lan; return; }
+	routes4="$(ip -o -4 route show table main proto kernel 2>/dev/null)" || { health=lan; return; }
+	routes6="$(ip -o -6 route show table main proto kernel 2>/dev/null)" || { health=lan; return; }
+	addresses4="$(ip -o -4 addr show 2>/dev/null)" || { health=lan; return; }
+	addresses6="$(ip -o -6 addr show 2>/dev/null)" || { health=lan; return; }
+	local4="$(connected_prefixes "$routes4" "$wan" 4 "$addresses4")"
+	local6="$(connected_prefixes "$routes6" "$wan" 6 "$addresses6")"
 }
 
 policy_fingerprint() {
@@ -90,15 +101,19 @@ policy_fingerprint() {
 	printf '%.32s' "${hash%% *}"
 }
 
+placement_fingerprint() {
+	local hash
+	hash="$(printf '%s\n' "$wan" "$lan" "$local4" "$local6" | sha256sum)"
+	printf '%s' "${hash%% *}"
+}
+
 prepare_rules() {
-	render_chain "$macs" "$wan" "$timed" > "$work/chain" || return 1
-	local placement
-	placement="$(printf '%s' "$wan" | sha256sum)"
+	render_rules "$macs" "$wan" "$timed" "$lan" "$local4" "$local6" > "$work/chain" || return 1
 	{
 		printf '%s\n' 'add table inet family_control' 'delete table inet family_control'
 		if [ -n "$macs$timed" ]; then
 			printf 'table inet family_control {\n comment "family-control:%s/%s"\n' \
-				"$(policy_fingerprint)" "${placement%% *}"
+				"$(policy_fingerprint)" "$(placement_fingerprint)"
 			cat "$work/chain"
 			printf '}\n'
 		fi
@@ -142,13 +157,12 @@ reconcile_rules() {
 }
 
 status() {
-	local active expected placement section key blocked icon
+	local active expected section key blocked icon
 	inspect
 	active="$(nft list table inet family_control 2>/dev/null)"
 	expected="family-control:$(policy_fingerprint)/"
 	if [ -n "$macs$timed" ] && [ -z "$health" ]; then
-		placement="$(printf '%s' "$wan" | sha256sum)"
-		expected="$expected${placement%% *}"
+		expected="$expected$(placement_fingerprint)"
 		case "$active" in
 			*"$expected"*) ;;
 			*) health=unapplied ;;
