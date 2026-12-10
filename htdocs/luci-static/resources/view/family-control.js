@@ -120,7 +120,7 @@ function modal(theme, title, content, actionLabel, onSubmit, variant) {
 			error.textContent = onSubmit() || '';
 		}
 	}, [ ...content, error, modalActions(actionLabel, variant || 'primary') ]);
-	ui.showModal(title, [ form ]);
+	ui.showModal(title, [ form ], 'fc-modal-shell').dataset.fcTheme = theme;
 }
 
 return view.extend({
@@ -445,7 +445,7 @@ return view.extend({
 		for (const [ key, count ] of Object.entries({
 			discovered: this.devices.filter(device => device.discovered).length,
 			managed: this.devices.filter(device => device.managed).length,
-			blocked: this.devices.filter(device => device.blocked).length
+			blocked: this.state.ok && !this.state.health ? this.devices.filter(device => device.blocked).length : '—'
 		}))
 			this.stats[key].textContent = count;
 

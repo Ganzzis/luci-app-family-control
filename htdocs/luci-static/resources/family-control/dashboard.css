@@ -1,4 +1,4 @@
-.fc-dashboard, .fc-modal {
+.fc-dashboard, .fc-modal, .fc-modal-shell {
 	color-scheme: light;
 	--fc-canvas: #f7f8fa;
 	--fc-surface: #fff;
@@ -17,7 +17,7 @@
 	color: var(--fc-text);
 	font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-:is(.fc-dashboard, .fc-modal)[data-fc-theme="dark"] {
+:is(.fc-dashboard, .fc-modal, .fc-modal-shell)[data-fc-theme="dark"] {
 	color-scheme: dark;
 	--fc-canvas: #17181b;
 	--fc-surface: #222327;
@@ -189,7 +189,12 @@
 }
 .fc-toast:empty, .fc-field-error:empty { display: none; }
 .fc-dashboard .fc-toast.fc-error, .fc-modal .fc-field-error { color: var(--fc-red-text); background: var(--fc-red-soft); }
-.fc-modal { display: grid; gap: 12px; background: var(--fc-surface); padding: 12px; border-radius: 12px; }
+#modal_overlay .fc-modal-shell {
+	width: min(480px, calc(100% - 32px)); min-width: 0; border: 1px solid var(--fc-border);
+	border-radius: 16px; background: var(--fc-surface); color: var(--fc-text); box-shadow: none;
+}
+#modal_overlay .fc-modal-shell h4 { color: var(--fc-text); }
+.fc-modal { display: grid; gap: 12px; background: var(--fc-surface); border-radius: 12px; }
 @media (max-width: 640px) {
 	.fc-dashboard { padding: 12px; }
 	.fc-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }

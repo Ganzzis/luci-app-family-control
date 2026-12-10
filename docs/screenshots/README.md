@@ -1,4 +1,8 @@
-# Family Control v0.2.0 screenshots
+# Family Control screenshots
+
+- [v0.2.1 prototype and LuCI comparison](v0.2.1/README.md)
+
+## v0.2.0 LuCI
 
 Russian Family Control in WebKit with OpenWrt 25.12.5 LuCI and synthetic device data. Both themes at each viewport width.
 
