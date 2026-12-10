@@ -1,0 +1,36 @@
+name: Attach MIT notice to v0.2.1
+on:
+  push:
+    branches: [ops/v0.2.1-license]
+    paths: [.github/workflows/v021-license-attachment.yml]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Add the exact LICENSE from the release tag
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = Ganzzis/luci-app-family-control
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/v0.2.1" --jq .object.sha)" = 1956ac73c7e13225f3d39c428fd48669f71d16a6
+          release="repos/$GH_REPO/releases/477028750"
+          before="$RUNNER_TEMP/release-before.json"
+          after="$RUNNER_TEMP/release-after.json"
+          baseline_digest() {
+            jq -Sc '.assets | map(select(.name != "LICENSE") | {name,id,digest,size}) | sort_by(.name)' "$1" |
+              sha256sum | cut -d' ' -f1
+          }
+          gh api "$release" > "$before"
+          jq -e '.tag_name == "v0.2.1" and .draft == false and (.assets | length) == 12 and all(.assets[]; .name != "LICENSE")' "$before"
+          test "$(baseline_digest "$before")" = ad6cd09de1468dd4b72b717548d0501869acc0723406938283ab0a938f02c69c
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GH_REPO/git/blobs/535a1ed5b489d7bb5618d631db3a0a8dcdb97ca2" --jq .content | base64 -d > LICENSE
+          printf '%s  LICENSE\n' 286ffb3c7e3d128e9ed1e4c050567403091a01ac599694c018bf254148db5f39 | sha256sum -c -
+          gh release upload v0.2.1 LICENSE
+          gh api "$release" > "$after"
+          jq -e '.tag_name == "v0.2.1" and .draft == false and (.assets | length) == 13 and ([.assets[] | select(.name == "LICENSE" and .state == "uploaded" and .digest == "sha256:286ffb3c7e3d128e9ed1e4c050567403091a01ac599694c018bf254148db5f39")] | length) == 1' "$after"
+          test "$(baseline_digest "$after")" = ad6cd09de1468dd4b72b717548d0501869acc0723406938283ab0a938f02c69c
