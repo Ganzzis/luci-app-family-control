@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+START=95
+STOP=10
+
+start() {
+	/usr/sbin/family-control activate >/dev/null
+}
+
+stop() {
+	/usr/sbin/family-control retire >/dev/null
+}
+
+reload() {
+	/usr/sbin/family-control reconcile >/dev/null
+}

@@ -1,0 +1,259 @@
+#!/bin/sh
+
+. /usr/share/family-control/common.sh
+. /usr/share/libubox/jshn.sh
+
+export LC_ALL=C
+umask 077
+set -f
+
+fail() {
+	logger -t family-control -- "$1"
+	json_init
+	json_add_boolean ok 0
+	json_add_string error "$1"
+	json_dump
+	exit 1
+}
+
+success() {
+	json_init
+	json_add_boolean ok 1
+	json_dump
+}
+
+read_config() {
+	records="$(uci -q -t "$work" show family_control)" || config_error
+	sections="$(printf '%s\n' "$records" |
+		sed -n 's/^family_control\.\(d_[0-9a-f]\{12\}\)=device$/\1/p')"
+	macs=
+	for section in $sections; do
+		mac="$(uci -q -t "$work" get "family_control.$section.mac")"
+		blocked="$(uci -q -t "$work" get "family_control.$section.blocked")"
+		valid_mac "$mac" && [ "$section" = "d_$(printf '%s' "$mac" | tr -d :)" ] ||
+			config_error
+		case "$blocked" in
+			0) ;;
+			1) macs="${macs:+$macs, }$mac" ;;
+			*) config_error ;;
+		esac
+	done
+}
+
+config_error() {
+	if [ "$command" = reconcile ]; then
+		clear_runtime || fail recovery
+	fi
+	fail config
+}
+
+clear_runtime() {
+	# add is idempotent. The two commands run as a single transaction.
+	printf '%s\n' 'add table inet family_control' 'delete table inet family_control' |
+		nft -f - >/dev/null
+}
+
+inspect() {
+	health=
+	wan=
+	[ -n "$macs" ] || return 0
+	local rendered active
+	active="$(nft list table inet fw4 2>/dev/null)" || { health=firewall; return; }
+	rendered="$(fw4 print 2>/dev/null)" || { health=firewall; return; }
+	if printf '%s\n%s\n' "$active" "$rendered" | grep -Eq '^[[:space:]]*flowtable[[:space:]]'; then
+		health=offload
+		return
+	fi
+	for option in flow_offloading flow_offloading_hw; do
+		case "$(uci -q get "firewall.@defaults[0].$option")" in
+			1|true|yes|on) health=offload; return ;;
+		esac
+	done
+	wan="$(zone_devices "$rendered" wan)" || { health=wan; return; }
+	[ -n "$wan" ] || health=wan
+}
+
+prepare_rules() {
+	render_chain "$macs" "$wan" > "$work/chain" || return 1
+	fingerprint="$(sha256sum < "$work/chain")"
+	fingerprint="${fingerprint%% *}"
+	{
+		printf '%s\n' 'add table inet family_control' 'delete table inet family_control'
+		if [ -n "$macs" ]; then
+			printf 'table inet family_control {\n comment "family-control:%s"\n' "$fingerprint"
+			cat "$work/chain"
+			printf '}\n'
+		fi
+	} > "$work/rules"
+}
+
+apply_rules() {
+	prepare_rules && nft -c -f "$work/rules" >/dev/null &&
+		nft -f "$work/rules" >/dev/null
+}
+
+stage() {
+	uci -q -t "$work" "$@" || fail config
+}
+
+commit_rules() {
+	inspect
+	[ -z "$health" ] || fail "$health"
+	apply_rules || fail apply
+	if ! uci -q -t "$work" commit family_control; then
+		# Recover from the committed configuration, never the staged delta.
+		rm -f "$work/family_control"
+		read_config
+		inspect
+		if [ -n "$health" ] || ! apply_rules; then
+			clear_runtime || fail recovery
+		fi
+		fail config
+	fi
+	success
+}
+
+status() {
+	inspect
+	if [ -n "$macs" ] && [ -z "$health" ]; then
+		if ! prepare_rules ||
+			! nft list table inet family_control 2>/dev/null |
+				grep -Fq "comment \"family-control:$fingerprint\""; then
+			health=unapplied
+		fi
+	elif [ -z "$macs" ] && nft list table inet family_control >/dev/null 2>&1; then
+		health=unapplied
+	fi
+	json_init
+	json_add_boolean ok 1
+	json_add_string health "$health"
+	json_add_array devices
+	for section in $sections; do
+		json_add_object ''
+		json_add_string mac "$(uci -q -t "$work" get "family_control.$section.mac")"
+		json_add_string alias "$(uci -q -t "$work" get "family_control.$section.alias")"
+		json_add_boolean blocked "$(uci -q -t "$work" get "family_control.$section.blocked")"
+		json_close_object
+	done
+	json_close_array
+	json_dump
+}
+
+discover() {
+	local printed lan device address label mac rest expiry leases age stats
+	printed="$(fw4 print 2>/dev/null)" || fail firewall
+	lan="$(zone_devices "$printed" lan)" || fail lan
+	json_init
+	json_add_boolean ok 1
+	json_add_array observations
+	for device in $lan; do
+		ip -s neigh show dev "$device" 2>/dev/null > "$work/neighbors"
+		while read -r address rest; do
+			case " $rest " in *" lladdr "*) ;; *) continue ;; esac
+			mac=${rest#*lladdr }
+			mac=${mac%% *}
+			valid_mac "$mac" || continue
+			case "$rest" in *FAILED*|*INCOMPLETE*) continue ;; esac
+			age=
+			case " $rest " in
+				*" used "*" REACHABLE "*)
+					stats=${rest#* used }
+					stats=${stats%% *}
+					age=${stats#*/}
+					age=${age%%/*}
+					case "$age" in ''|*[!0-9]*) age= ;; esac ;;
+			esac
+			observation "$mac" "$address" "" "$age"
+		done < "$work/neighbors"
+	done
+	leases="$(uci -q get "dhcp.@dnsmasq[0].leasefile")"
+	leases="${leases:-/tmp/dhcp.leases}"
+	if [ -f "$leases" ] && [ -r "$leases" ]; then
+		while read -r expiry mac address label rest; do
+			valid_mac "$mac" || continue
+			[ "$label" != '*' ] || label=
+			observation "$mac" "$address" "$label"
+		done < "$leases"
+	fi
+	json_close_array
+	json_dump
+}
+
+observation() {
+	json_add_object ''
+	json_add_string mac "$1"
+	json_add_string address "$2"
+	json_add_string hostname "$3"
+	if [ -n "$4" ]; then
+		json_add_int lastSeenAgo "$4"
+	fi
+	json_close_object
+}
+
+# These checks precede any configuration or nftables access.
+case "$1:$#" in
+	enroll:3)
+		valid_mac "$2" && valid_alias "$3" || fail input ;;
+	set-blocked:3)
+		valid_mac "$2" || fail input
+		case "$3" in 0|1) ;; *) fail input ;; esac ;;
+	status:1|discover:1|unblock-all:1|reconcile:1|clear-runtime:1|activate:1|retire:1) ;;
+	*) fail input ;;
+esac
+
+exec 9>/var/lock/family-control.lock || fail busy
+for attempt in 1 2 3 4 5; do
+	flock -n -x 9 && break
+	[ "$attempt" -lt 5 ] || fail busy
+	sleep 1
+done
+work="$(mktemp -d /tmp/family-control.XXXXXX)" || fail config
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+
+disabled=/var/run/family-control.disabled
+case "$1" in
+	retire) touch "$disabled" || fail recovery; clear_runtime || fail recovery; exit 0 ;;
+	activate) rm -f "$disabled" || fail recovery; set -- reconcile ;;
+	clear-runtime) clear_runtime || fail recovery; exit 0 ;;
+	discover) discover; exit 0 ;;
+esac
+[ ! -e "$disabled" ] || fail disabled
+command="$1"
+if [ "$command" = unblock-all ]; then
+	clear_runtime || fail recovery
+fi
+read_config
+case "$1" in
+	status) status ;;
+	enroll)
+		key="family_control.d_$(printf '%s' "$2" | tr -d :)"
+		if ! uci -q -t "$work" get "$key" >/dev/null; then
+			stage set "$key=device"
+			stage set "$key.mac=$2"
+			stage set "$key.blocked=0"
+		fi
+		[ "$(uci -q -t "$work" get "$key.mac")" = "$2" ] || fail config
+		stage set "$key.alias=$3"
+		stage commit family_control
+		success ;;
+	set-blocked)
+		key="family_control.d_$(printf '%s' "$2" | tr -d :)"
+		[ "$(uci -q -t "$work" get "$key.mac")" = "$2" ] || fail unknown
+		stage set "$key.blocked=$3"
+		read_config
+		commit_rules ;;
+	unblock-all)
+		for section in $sections; do
+			stage set "family_control.$section.blocked=0"
+		done
+		stage commit family_control
+		success ;;
+	reconcile)
+		inspect
+		if [ -n "$health" ]; then
+			clear_runtime || fail recovery
+			fail "$health"
+		fi
+		apply_rules || fail apply ;;
+esac

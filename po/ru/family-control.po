@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Block internet"
+msgstr "Заблокировать интернет"
+
+msgid "Block saved, enforcement unverified"
+msgstr "Блокировка сохранена, действие не подтверждено"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Could not apply the firewall rules."
+msgstr "Не удалось применить правила межсетевого экрана."
+
+msgid "Could not contact Family Control."
+msgstr "Не удалось связаться со службой родительского контроля."
+
+msgid "Could not read or save Family Control settings."
+msgstr "Не удалось прочитать или сохранить настройки родительского контроля."
+
+msgid "Could not remove the firewall rules."
+msgstr "Не удалось удалить правила межсетевого экрана."
+
+msgid "Device name"
+msgstr "Имя устройства"
+
+msgid "Discovered"
+msgstr "Обнаружено в сети"
+
+msgid "Discovery unavailable."
+msgstr "Обнаружение устройств недоступно."
+
+msgid "Enroll"
+msgstr "Зарегистрировать"
+
+msgid "Enroll device"
+msgstr "Зарегистрировать устройство"
+
+msgid "Enter a valid device MAC and a short name."
+msgstr "Введите корректный MAC-адрес и короткое имя устройства."
+
+msgid "Family Control"
+msgstr "Родительский контроль"
+
+msgid "Family Control is busy. Try again."
+msgstr "Служба занята. Повторите попытку."
+
+msgid "Firewall4 is unavailable."
+msgstr "Firewall4 недоступен."
+
+msgid "Flow offloading is enabled. Family Control cannot verify blocking."
+msgstr "Включено ускорение потоков. Подтвердить блокировку невозможно."
+
+msgid "No Family Control block"
+msgstr "Родительский контроль не ограничивает доступ"
+
+msgid "No address observed"
+msgstr "IP-адрес неизвестен"
+
+msgid "No devices found."
+msgstr "Устройства не найдены."
+
+msgid "No supported WAN interface was found in the wan firewall zone."
+msgstr "В зоне wan не найден поддерживаемый WAN-интерфейс."
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Rename device"
+msgstr "Переименовать устройство"
+
+msgid "Restore internet"
+msgstr "Вернуть доступ в интернет"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Saved."
+msgstr "Сохранено."
+
+msgid "The Family Control service is stopped."
+msgstr "Служба родительского контроля остановлена."
+
+msgid "The active firewall rules differ from the saved settings."
+msgstr "Активные правила отличаются от сохранённых настроек."
+
+msgid "The lan firewall zone could not be read."
+msgstr "Не удалось прочитать конфигурацию зоны lan."
+
+msgid "This device is no longer enrolled."
+msgstr "Устройство больше не зарегистрировано."
+
+msgid "Unblock all"
+msgstr "Снять все блокировки"
+
+msgid "Verify the device MAC before enrolling it. Private MAC changes and alternate routes can bypass blocking."
+msgstr "Перед регистрацией проверьте MAC-адрес устройства. Смена частного MAC-адреса и альтернативные маршруты позволяют обойти блокировку."
+
+msgid "WAN block active"
+msgstr "Доступ через WAN заблокирован"
+
+msgid "Last confirmed online"
+msgstr "Последнее подтверждение в сети"
