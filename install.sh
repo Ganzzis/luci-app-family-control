@@ -53,6 +53,9 @@ installed_version() {
 current_version() { installed_version "$app"; }
 
 current=$(current_version)
+if [ -z "$current" ] && apk info -e "$app" >/dev/null 2>&1; then
+	die 'Unknown installed version.' 'Неизвестная установленная версия.'
+fi
 say "Family Control | $model | OpenWrt $release | $target | $arch" "Family Control | $model | OpenWrt $release | $target | $arch"
 say "Installed: ${current:-none}" "Установленная версия: ${current:-нет}"
 [ "$operation" != status ] || exit 0
@@ -70,7 +73,7 @@ trap '[ -z "$temp" ] || rm -rf "$temp"; rmdir "$state/lock"' EXIT
 trap 'exit 1' HUP INT TERM
 [ -z "$current" ] || valid_version "$current" || die 'Unknown installed version.' 'Неизвестная установленная версия.'
 repo='--repositories-file=/dev/null'
-apklocal() { apk --network=no --cache=no "$repo" "$@"; }
+apklocal() { apk --interactive=no --network=no --cache=no "$repo" "$@"; }
 
 # A removal simulation can include automatic orphan removal. Preserve each
 # non-app package exactly at its current version before removing the app.
@@ -95,8 +98,12 @@ remove() {
 	apklocal del "$@"
 }
 backup_config() {
-	rm -f "$state/config-backup"
-	if [ -f "$config" ]; then cp -p "$config" "$state/config-backup"; fi
+	if [ -f "$config" ]; then
+		cp -p "$config" "$state/config-backup.new"
+		mv "$state/config-backup.new" "$state/config-backup"
+	else
+		rm -f "$state/config-backup"
+	fi
 }
 restore_config() {
 	if [ -f "$state/config-backup" ]; then
@@ -105,6 +112,7 @@ restore_config() {
 }
 if [ "$operation" = uninstall ]; then
 	backup_config
+	trap '' HUP INT TERM
 	remove || die 'Removal failed. See the saved configuration and APK plan.' 'Ошибка удаления. Проверьте резервную копию и план APK.'
 	say 'Family Control removed.' 'Family Control удалён.'
 	exit 0
@@ -223,6 +231,8 @@ say "Installing $desired." "Установка $desired."
 # transaction admits only the two previously authenticated local files.
 apk add luci-base firewall4 flock ip-tiny jshn ||
 	die 'Dependency installation failed. Family Control packages were not changed.' 'Ошибка установки зависимостей. Пакеты Family Control не изменены.'
+# Defer terminal interrupts through the paired package write and recovery.
+trap '' HUP INT TERM
 if restore_packages "$state/$desired" &&
 	[ "$(current_version)" = "$desired" ] &&
 	[ "$(installed_version "$lang")" = "$desired" ] &&

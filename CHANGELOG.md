@@ -1,13 +1,14 @@
 # Changelog
 
-## v0.2.1-r1 (test candidate)
+## v0.2.1-r1 (early release candidate)
 
 - Dashboard refresh with compact discovery, device actions, an inline duration picker and explicit access status.
 - Remove devices from management through LuCI and clear their active restrictions.
 - Apply managed-device filtering before transparent proxy redirection. Preserve timed and indefinite policies and emergency recovery.
 - Add transparent proxy packet-path regression coverage and preparation for a public repository.
+- Add a BusyBox-compatible APK installer with signed release manifests, configuration backup and rollback.
 
-Verification and hardware status are tracked separately for each commit. [Development status](DEVELOPMENT_STATUS.md)
+The owner accepted the application build on Redmi AX6S running OpenWrt 25.12.5 with Forkop and iPhone Safari. Installer checks are reported separately. [Development status](DEVELOPMENT_STATUS.md)
 
 ## v0.2.0-r1 (test build)
 
