@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Family Control</title>
+	<link rel="stylesheet" href="prototype.css">
+	<script src="prototype.js" defer></script>
+</head>
+<body>
+	<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+		<symbol id="shield" viewBox="0 0 24 24"><path d="M12 22c4-2 8-5.3 8-10V5l-8-3-8 3v7c0 4.7 4 8 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+		<symbol id="network" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4m-6 4v-4h12v4"/></symbol>
+		<symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+		<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+		<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a8.7 8.7 0 1 1-10-10 7.1 7.1 0 0 0 10 10Z"/></symbol>
+		<symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+		<symbol id="laptop" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="12" rx="2"/><path d="m5 16.5-2 3h18l-2-3"/></symbol>
+		<symbol id="tablet" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+		<symbol id="tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m7 17-2 3m12-3 2 3"/></symbol>
+		<symbol id="device" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8m-8 6h3"/></symbol>
+		<symbol id="more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></symbol>
+		<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 4.6 4.6"/></symbol>
+		<symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+		<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+		<symbol id="unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2M12 14v3"/></symbol>
+		<symbol id="plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+	</svg>
+	<main class="dashboard">
+		<header class="topbar">
+			<div class="brand">
+				<div class="brand-icon" data-icon="shield"></div>
+				<div><h1>Family Control</h1><p>Управление интернетом</p></div>
+			</div>
+			<button class="icon-button theme" type="button" aria-label="Переключить тему" data-icon="moon"></button>
+		</header>
+
+		<div class="stats" role="group" aria-label="Статистика устройств">
+			<div class="stat"><span class="stat-icon" data-icon="network"></span><strong id="discovered-count"></strong><span>Обнаружено</span></div>
+			<div class="stat"><span class="stat-icon" data-icon="shield"></span><strong id="managed-count"></strong><span>Под контролем</span></div>
+			<div class="stat"><span class="stat-icon" data-icon="pause"></span><strong id="blocked-count"></strong><span>Заблокировано</span></div>
+		</div>
+
+		<section class="managed" aria-labelledby="managed-heading">
+			<div class="section-bar">
+				<h2 id="managed-heading">Мои устройства</h2>
+				<label class="search"><span data-icon="search"></span><input id="managed-search" type="search" placeholder="Поиск устройств" aria-label="Поиск моих устройств"></label>
+			</div>
+			<div id="managed-grid" class="grid"></div>
+		</section>
+
+		<details class="discovery">
+			<summary><span class="discovery-label"><span data-icon="network"></span><strong>Обнаруженные устройства</strong><span id="unmanaged-count" class="count"></span></span><span class="chevron" data-icon="chevron"></span></summary>
+			<div class="discovery-body">
+				<label class="search"><span data-icon="search"></span><input id="discovery-search" type="search" placeholder="Имя, IP или MAC" aria-label="Поиск обнаруженных устройств"></label>
+				<div id="discovery-list" class="discovery-list"></div>
+			</div>
+		</details>
+
+		<footer class="footer">
+			<button id="unblock-all" class="button secondary" type="button"><span data-icon="unlock"></span>Снять все блокировки</button>
+			<small>Family Control 0.2.1-r1</small>
+		</footer>
+		<p id="notification" class="toast" role="status" hidden></p>
+	</main>
+	<dialog id="dialog">
+		<form id="dialog-form">
+			<h2 id="dialog-title"></h2>
+			<div id="dialog-content"></div>
+			<div class="actions">
+				<button class="button secondary" type="button" id="dialog-cancel">Отмена</button>
+				<button class="button primary" type="submit" id="dialog-submit">Подтвердить</button>
+			</div>
+		</form>
+	</dialog>
+</body>
+</html>

@@ -10,6 +10,8 @@ Stage 2 added transactional per-device removal and a packaged version field. The
 
 Stage 4 prepared open-source documentation and the future optional Telegram design. The preliminary audit checked links, issue forms, synthetic fixtures, screenshot metadata, and common credential patterns in reachable Git text. Contributor metadata still requires review before public visibility. See the [publication checklist](docs/PUBLICATION_CHECKLIST.md).
 
+Stage 3a completed the standalone synthetic prototype. Chromium and WebKit passed the requested viewport and theme matrix and interaction checks. [Prototype screenshots](docs/screenshots/v0.2.1/README.md) are ready for comparison with the LuCI implementation in stage 3b.
+
 ## v0.2.0 baseline
 
 **v0.2.0-r1** is a test build for OpenWrt 25.12.x, initially Redmi Router AX6S (`mediatek/mt7622`, `aarch64_cortex-a53`). The v0.1.0 source is preserved at [tag v0.1.0](https://github.com/Ganzzis/luci-app-family-control/tree/v0.1.0). The user reports that v0.1.0 installed on a physical Redmi AX6S running OpenWrt 25.12.5 and blocked internet access for a Xiaomi 15.
