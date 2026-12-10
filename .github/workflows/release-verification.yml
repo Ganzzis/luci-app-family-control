@@ -23,7 +23,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/48592624069" |
             jq -e '.conclusion == "success" and .head_sha == "cfadd035098f5fb7a0f7e5279c9f1655a63bef9a"'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/48400972104" |
-            jq -e '.conclusion == "success" and (.head_sha | startswith("7001596"))'
+            jq -e '.conclusion == "success" and .head_sha == "7001596158563a4ca471ceaba7d799763c668bee"'
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16427587500" |
             jq -e '.workflow_run.id == 48592624069 and .name == "family-control-mt7622-apks" and .expired == false'
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16332942782" |
@@ -31,12 +31,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           artifact-ids: 16427587500
+          merge-multiple: true
           path: ${{ runner.temp }}/candidate
           github-token: ${{ github.token }}
           run-id: 48592624069
       - uses: actions/download-artifact@v4
         with:
           artifact-ids: 16332942782
+          merge-multiple: true
           path: ${{ runner.temp }}/baseline
           github-token: ${{ github.token }}
           run-id: 48400972104
