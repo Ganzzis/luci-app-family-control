@@ -9,7 +9,7 @@ invalid() {
 
 case "$1:$#" in
 	list:1)
-		printf '%s\n' '{"status":{},"discover":{},"enroll":{"mac":"String","alias":"String","icon":"String"},"setBlocked":{"mac":"String","blocked":false},"blockFor":{"mac":"String","seconds":0},"unblockAll":{}}'
+		printf '%s\n' '{"status":{},"discover":{},"enroll":{"mac":"String","alias":"String","icon":"String"},"setBlocked":{"mac":"String","blocked":false},"blockFor":{"mac":"String","seconds":0},"removeDevice":{"mac":"String"},"unblockAll":{}}'
 		exit 0 ;;
 	call:2) ;;
 	*) invalid ;;
@@ -18,7 +18,7 @@ esac
 case "$2" in
 	status|discover) exec /usr/sbin/family-control "$2" ;;
 	unblockAll) exec /usr/sbin/family-control unblock-all ;;
-	enroll|setBlocked|blockFor) ;;
+	enroll|setBlocked|blockFor|removeDevice) ;;
 	*) invalid ;;
 esac
 
@@ -28,6 +28,8 @@ json_get_type mac_type mac
 [ "$mac_type" = string ] || invalid
 json_get_var mac mac
 case "$2" in
+	removeDevice)
+		exec /usr/sbin/family-control remove-device "$mac" ;;
 	enroll)
 		json_get_type alias_type alias
 		[ "$alias_type" = string ] || invalid

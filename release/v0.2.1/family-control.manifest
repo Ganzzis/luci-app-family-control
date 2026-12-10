@@ -1,0 +1,7 @@
+family-control-apk-v1
+version=0.2.1-r1
+openwrt=25.12
+target=mediatek/mt7622
+arch=aarch64_cortex-a53
+e5e0dfb2029e7509e21fd597267dd897e5ebe779d38298f315a353a03dc9d14d  luci-app-family-control-0.2.1-r1.apk
+2add6f63db5da8aa011353fbdd238cd1aaf81e44ddbac373b7e1261eb74d61ea  luci-i18n-family-control-ru-0.2.1-r1.apk

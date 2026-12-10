@@ -1,0 +1,60 @@
+name: Verify signed v0.2.1 release bundle
+on:
+  push:
+    branches: [dev/v0.2.1]
+    paths:
+      - release/v0.2.1/**
+      - scripts/verify-release-bundle.sh
+      - .github/workflows/release-verification.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48592624069" |
+            jq -e '.conclusion == "success" and .head_sha == "cfadd035098f5fb7a0f7e5279c9f1655a63bef9a"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48400972104" |
+            jq -e '.conclusion == "success" and .head_sha == "7001596158563a4ca471ceaba7d799763c668bee"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16427587500" |
+            jq -e '.workflow_run.id == 48592624069 and .name == "family-control-mt7622-apks" and .expired == false'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16332942782" |
+            jq -e '.workflow_run.id == 48400972104 and .name == "family-control-mt7622-apks" and .expired == false'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16427587500
+          merge-multiple: true
+          path: ${{ runner.temp }}/candidate
+          github-token: ${{ github.token }}
+          run-id: 48592624069
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16332942782
+          merge-multiple: true
+          path: ${{ runner.temp }}/baseline
+          github-token: ${{ github.token }}
+          run-id: 48400972104
+      - name: Verify signatures and assemble bundle
+        run: |
+          rootfs=openwrt-25.12.5-x86-64-generic-targz-rootfs.tar.gz
+          curl -fLSs --retry 3 "https://downloads.openwrt.org/releases/25.12.5/targets/x86/64/$rootfs" -o "$RUNNER_TEMP/$rootfs"
+          printf '%s  %s\n' 4f191a9684949b15db02bb1ccdacaa8192ffb4598ce92e70b5337ca50df7912a "$RUNNER_TEMP/$rootfs" | sha256sum -c -
+          docker import "$RUNNER_TEMP/$rootfs" family-control-signature-test
+          mkdir "$RUNNER_TEMP/bundle"
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/candidate:/candidate:ro" \
+            -v "$RUNNER_TEMP/baseline:/baseline:ro" -v "$RUNNER_TEMP/bundle:/bundle" \
+            family-control-signature-test /bin/sh /repo/scripts/verify-release-bundle.sh /repo/release/v0.2.1 /candidate /baseline /bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: family-control-v0.2.1-verified-release
+          path: ${{ runner.temp }}/bundle
+          if-no-files-found: error

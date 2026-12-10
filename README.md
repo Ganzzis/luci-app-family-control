@@ -1,10 +1,21 @@
 # OpenWrt Family Control
 
-Local parental controls for LuCI on OpenWrt 25.12.x. Enroll a home-network device by MAC address, give it a name, and manage its routed IPv4 and IPv6 internet access with timed or indefinite blocks. English and Russian are available through LuCI's language settings.
+[Русский](README.ru.md)
 
-**v0.2.0 is a test build.** The initial hardware target is Xiaomi Redmi Router AX6S, `mediatek/mt7622`, `aarch64_cortex-a53`. Use the hardware validation plan on a spare router or an isolated test network.
+Family Control is a local LuCI app for managing when household devices can reach the internet. It discovers devices from network observations and DHCP leases, and applies timed or indefinite blocks by MAC address. The dashboard groups managed and discovered devices and supports English and Russian.
 
-- [Development status](DEVELOPMENT_STATUS.md)
-- [Hardware validation](docs/TEST_PLAN.md)
-- [Product requirements](SPECIFICATION.md)
-- [Firewall scope, package lifecycle and recovery](ARCHITECTURE.md)
+No account, telemetry or external dashboard assets are required. The router's existing LuCI login protects the app.
+
+## Installer and test build
+
+The installer is being verified for the signed v0.2.1 release. Its trust and release preparation are described in [release signing](docs/RELEASE_SIGNING.md).
+
+**v0.2.1-r1 is intended for controlled testing.** The current SDK target is OpenWrt 25.12.x with APK, LuCI and firewall4. The initial hardware target is Xiaomi Redmi Router AX6S (`mediatek/mt7622`, `aarch64_cortex-a53`). The built artifacts and exact verification results are listed in the [development status](DEVELOPMENT_STATUS.md). Consult the [platform and network limits](docs/INSTALLATION.md#platform-and-network-limits) before testing.
+
+- [Install, remove or roll back on a test router](docs/INSTALLATION.md)
+- [Restore access in an emergency](docs/INSTALLATION.md#emergency-recovery)
+- [Hardware test checklist](docs/TEST_PLAN.md)
+- [Firewall and package architecture](ARCHITECTURE.md)
+- [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+[MIT license](LICENSE).

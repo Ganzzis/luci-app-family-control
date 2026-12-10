@@ -2,10 +2,13 @@ name: Family Control CI
 on:
   pull_request:
   push:
-    branches: [dev/mvp-foundation, dev/v0.2.0]
+    branches: [dev/mvp-foundation, dev/v0.2.0, dev/v0.2.1]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -15,6 +18,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y nftables iproute2 iputils-ping gettext
       - run: tests/check.sh
       - run: sudo unshare --net tests/firewall.sh
+      - name: Test transparent proxy and DNS redirect
+        run: |
+          sudo modprobe nft_tproxy
+          sudo modprobe nft_redir
+          sudo modprobe nft_chain_nat
+          sudo tests/proxy.sh
   sdk:
     runs-on: ubuntu-24.04
     env:
@@ -33,6 +42,10 @@ jobs:
           mkdir "$RUNNER_TEMP/sdk"
           tar --zstd -xf "$RUNNER_TEMP/$SDK_NAME" --strip-components=1 -C "$RUNNER_TEMP/sdk"
       - run: scripts/build-sdk.sh "$RUNNER_TEMP/sdk" "$RUNNER_TEMP/artifacts"
+      - name: Record the installer bootstrap digest
+        run: |
+          cp install.sh "$RUNNER_TEMP/artifacts/install.sh"
+          (cd "$RUNNER_TEMP/artifacts" && sha256sum install.sh > INSTALLER.sha256)
       - uses: actions/upload-artifact@v4
         with:
           name: family-control-mt7622-apks
@@ -46,14 +59,18 @@ jobs:
           curl -fLSs --retry 3 "https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/$ROOTFS" -o "$RUNNER_TEMP/$ROOTFS"
           printf '%s  %s\n' "$ROOTFS_SHA256" "$RUNNER_TEMP/$ROOTFS" | sha256sum -c -
           docker import "$RUNNER_TEMP/$ROOTFS" family-control-test:25.12.6
-          git worktree add --detach "$RUNNER_TEMP/v01/luci-app-family-control" v0.1.0
-          mkdir "$RUNNER_TEMP/sdk-v01"
-          tar --zstd -xf "$RUNNER_TEMP/$SDK_NAME" --strip-components=1 -C "$RUNNER_TEMP/sdk-v01"
-          "$RUNNER_TEMP/v01/luci-app-family-control/scripts/build-sdk.sh" "$RUNNER_TEMP/sdk-v01" "$RUNNER_TEMP/baseline"
+          git worktree add --detach "$RUNNER_TEMP/v02/luci-app-family-control" v0.2.0
+          mkdir "$RUNNER_TEMP/sdk-v02"
+          tar --zstd -xf "$RUNNER_TEMP/$SDK_NAME" --strip-components=1 -C "$RUNNER_TEMP/sdk-v02"
+          "$RUNNER_TEMP/v02/luci-app-family-control/scripts/build-sdk.sh" "$RUNNER_TEMP/sdk-v02" "$RUNNER_TEMP/baseline"
           docker run --rm --cap-add=NET_ADMIN \
             -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/baseline:/baseline:ro" \
             -v "$RUNNER_TEMP/artifacts:/upgrade:ro" -e FAMILY_CONTROL_UPGRADE_DIR=/upgrade \
             family-control-test:25.12.6 /bin/sh -ec 'sh /repo/tests/openwrt.sh /baseline/*.apk'
+          docker run --rm --cap-add=NET_ADMIN \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/baseline:/baseline:ro" \
+            -v "$RUNNER_TEMP/artifacts:/candidate:ro" \
+            family-control-test:25.12.6 /bin/sh /repo/tests/installer.sh
   ui:
     needs: sdk
     runs-on: ubuntu-24.04
@@ -90,6 +107,7 @@ jobs:
       - name: Test LuCI in Chromium and WebKit
         run: |
           export NODE_PATH="$RUNNER_TEMP/ui/node_modules" FC_SCREENSHOTS="$RUNNER_TEMP/screenshots"
+          node tests/prototype.cjs
           node tests/ui.cjs
       - uses: actions/upload-artifact@v4
         with:

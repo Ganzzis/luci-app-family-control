@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible problem with the dashboard, rules or packages.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security-sensitive bypasses, unauthorized access or possible denial of service, see [SECURITY.md](https://github.com/Ganzzis/luci-app-family-control/blob/dev/v0.2.1/SECURITY.md) before posting. Omit real device names, network identifiers, credentials and full router backups.
+  - type: input
+    id: version
+    attributes:
+      label: Family Control version or tested commit
+      placeholder: v0.2.1-r1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OpenWrt version, hardware target and environment
+      description: Explain whether this is physical hardware or a lab fixture. For UI bugs include browser, theme and viewport.
+      placeholder: "OpenWrt 25.12.6, x86_64 lab fixture, WebKit, dark, 390 px"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use synthetic MACs, names and IP addresses. Include firewall offloading and proxy mode if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized output or screenshots
+      description: Upload only the relevant lines or synthetic screenshots. Indicate whether emergency recovery restored access.

@@ -15,14 +15,14 @@ msgstr "2 часа"
 msgid "30 minutes"
 msgstr "30 минут"
 
+msgid "Add"
+msgstr "Добавить"
+
 msgid "Add a device from the discovered list to manage its internet access."
 msgstr "Добавьте устройство из списка обнаруженных, чтобы управлять его доступом в интернет."
 
 msgid "Add device"
-msgstr "Добавить"
-
-msgid "Add device to controls"
-msgstr "Добавить под контроль"
+msgstr "Добавить устройство"
 
 msgid "Block for"
 msgstr "Длительность блокировки"
@@ -35,6 +35,12 @@ msgstr "Заблокировано"
 
 msgid "Cancel"
 msgstr "Отмена"
+
+msgid "Change icon"
+msgstr "Изменить иконку"
+
+msgid "Changes applied."
+msgstr "Изменения применены."
 
 msgid "Check the name, device type or duration."
 msgstr "Проверьте название, тип устройства или длительность."
@@ -52,13 +58,16 @@ msgid "Could not remove the firewall rules."
 msgstr "Не удалось удалить правила межсетевого экрана."
 
 msgid "Custom duration"
-msgstr "Своя длительность"
+msgstr "Своё время"
 
 msgid "Desktop"
 msgstr "Компьютер"
 
-msgid "Device details"
+msgid "Details"
 msgstr "Подробности"
+
+msgid "Device actions"
+msgstr "Действия с устройством"
 
 msgid "Device icon"
 msgstr "Иконка устройства"
@@ -70,7 +79,7 @@ msgid "Device statistics"
 msgstr "Статистика устройств"
 
 msgid "Discovered"
-msgstr "Обнаружено в сети"
+msgstr "Обнаружено"
 
 msgid "Discovered devices"
 msgstr "Обнаруженные устройства"
@@ -78,11 +87,8 @@ msgstr "Обнаруженные устройства"
 msgid "Discovery unavailable."
 msgstr "Обнаружение устройств недоступно."
 
-msgid "Edit"
-msgstr "Изменить"
-
-msgid "Edit device"
-msgstr "Изменить устройство"
+msgid "Estimated restore time"
+msgstr "Ожидаемое восстановление"
 
 msgid "Family Control"
 msgstr "Family Control"
@@ -96,20 +102,29 @@ msgstr "Firewall4 недоступен."
 msgid "Flow offloading is enabled. Family Control cannot verify blocking."
 msgstr "Включено ускорение потоков. Подтвердить блокировку невозможно."
 
+msgid "From 1 minute to 7 days"
+msgstr "От 1 минуты до 7 суток"
+
 msgid "Game console"
 msgstr "Игровая приставка"
+
+msgid "Internet access"
+msgstr "Доступ в интернет"
+
+msgid "Internet access management"
+msgstr "Управление интернетом"
+
+msgid "Internet available"
+msgstr "Интернет доступен"
+
+msgid "Internet blocked"
+msgstr "Интернет отключён"
 
 msgid "IPv4 addresses"
 msgstr "Адреса IPv4"
 
 msgid "IPv6 addresses"
 msgstr "Адреса IPv6"
-
-msgid "Internet off"
-msgstr "Интернет отключён"
-
-msgid "Internet on"
-msgstr "Интернет разрешён"
 
 msgid "Laptop"
 msgstr "Ноутбук"
@@ -120,17 +135,17 @@ msgstr "Последнее подтверждение в сети"
 msgid "MAC address"
 msgstr "MAC-адрес"
 
-msgid "Manage internet access for devices on your network."
-msgstr "Управляйте доступом в интернет для устройств в вашей сети."
-
 msgid "Managed"
 msgstr "Под контролем"
 
-msgid "Managed devices"
-msgstr "Устройства под контролем"
+msgid "min"
+msgstr "мин"
 
-msgid "Minutes (1–10,080)"
-msgstr "Минуты (1–10 080)"
+msgid "My devices"
+msgstr "Мои устройства"
+
+msgid "Name, IP or MAC"
+msgstr "Имя, IP или MAC"
 
 msgid "Network name"
 msgstr "Имя в сети"
@@ -141,14 +156,14 @@ msgstr "Других устройств не обнаружено."
 msgid "No discovered devices match your search."
 msgstr "По этому запросу ничего не найдено среди обнаруженных устройств."
 
+msgid "No IPv4 address"
+msgstr "Нет адреса IPv4"
+
 msgid "No managed devices match your search."
 msgstr "По этому запросу ничего не найдено среди управляемых устройств."
 
 msgid "No supported WAN interface was found in the wan firewall zone."
 msgstr "В зоне wan не найден поддерживаемый WAN-интерфейс."
-
-msgid "On the network"
-msgstr "В сети"
 
 msgid "Other device"
 msgstr "Другое устройство"
@@ -159,35 +174,53 @@ msgstr "Телефон"
 msgid "Refresh"
 msgstr "Обновить"
 
+msgid "Remove from controls"
+msgstr "Убрать из-под контроля"
+
+msgid "Remove from controls?"
+msgstr "Убрать устройство из-под контроля?"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Restore access"
+msgstr "Восстановить доступ"
+
 msgid "Save"
 msgstr "Сохранить"
-
-msgid "Saved."
-msgstr "Сохранено."
-
-msgid "Search by name, IP or MAC"
-msgstr "Поиск по названию, IP или MAC"
 
 msgid "Search devices"
 msgstr "Поиск устройств"
 
-msgid "TV"
-msgstr "Телевизор"
+msgid "Search discovered devices"
+msgstr "Поиск обнаруженных устройств"
+
+msgid "Search managed devices"
+msgstr "Поиск моих устройств"
+
+msgid "Switch to dark theme"
+msgstr "Переключить на тёмную тему"
+
+msgid "Switch to light theme"
+msgstr "Переключить на светлую тему"
 
 msgid "Tablet"
 msgstr "Планшет"
 
-msgid "The Family Control service is stopped."
-msgstr "Служба родительского контроля остановлена."
-
 msgid "The active firewall rules differ from the saved settings."
 msgstr "Активные правила отличаются от сохранённых настроек."
+
+msgid "The Family Control service is stopped."
+msgstr "Служба родительского контроля остановлена."
 
 msgid "The lan firewall zone could not be read."
 msgstr "Не удалось прочитать конфигурацию зоны lan."
 
 msgid "The router clock could not be synchronized."
 msgstr "Не удалось синхронизировать время роутера."
+
+msgid "This also clears any block on the device."
+msgstr "Активная блокировка устройства будет снята."
 
 msgid "This device is no longer enrolled."
 msgstr "Устройство больше не зарегистрировано."
@@ -204,8 +237,8 @@ msgstr "Временные блокировки, заданные до пере�
 msgid "Turn off internet"
 msgstr "Отключить интернет"
 
-msgid "Turn on internet"
-msgstr "Включить интернет"
+msgid "TV"
+msgstr "Телевизор"
 
 msgid "Unblock all"
 msgstr "Снять все блокировки"
@@ -213,11 +246,11 @@ msgstr "Снять все блокировки"
 msgid "Unblock all devices?"
 msgstr "Снять все блокировки?"
 
+msgid "Unnamed device"
+msgstr "Устройство без имени"
+
 msgid "Until turned on"
 msgstr "Бессрочно"
 
 msgid "Waiting for router time"
 msgstr "Ожидание синхронизации"
-
-msgid "Unnamed device"
-msgstr "Устройство без имени"

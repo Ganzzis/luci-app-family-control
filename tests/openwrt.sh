@@ -96,9 +96,9 @@ nft list table inet fw4 >/dev/null
 uci revert firewall
 rpc setBlocked '{"mac":"02:00:00:00:00:01","blocked":true}' | ok
 if [ -n "${FAMILY_CONTROL_UPGRADE_DIR:-}" ]; then
-	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.1.0-r1 '
-	apk add --allow-untrusted "$FAMILY_CONTROL_UPGRADE_DIR"/*.apk
 	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.2.0-r1 '
+	apk add --allow-untrusted "$FAMILY_CONTROL_UPGRADE_DIR"/*.apk
+	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.2.1-r1 '
 	kill "$daemon"
 	wait "$daemon" || true
 	start_rpcd
@@ -160,6 +160,30 @@ rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":120}' | ok
 rpc unblockAll | ok
 device_blocked false
 test -z "$(uci -q get "$forever_key.block_until")"
+rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":120}' | ok
+test "$(rpc status | jsonfilter -e '@.version')" = 0.2.1-r1
+rpc removeDevice '{"mac":"invalid"}' | error input
+rpc removeDevice '{"mac":"02:00:00:00:00:10"}' | error unknown
+rpc enroll '{"mac":"02:00:00:00:00:02","alias":"Peer"}' | ok
+rpc setBlocked '{"mac":"02:00:00:00:00:02","blocked":true}' | ok
+uci set firewall.@defaults[0].flow_offloading=1
+rpc removeDevice '{"mac":"02:00:00:00:00:01"}' | error offload
+uci -q get "$forever_key" | grep -qx device
+uci revert firewall
+rpc removeDevice '{"mac":"02:00:00:00:00:01"}' | ok
+test -z "$(uci -q get "$forever_key")"
+rpc status | jsonfilter -e '@.devices[0].mac' | grep -qx '02:00:00:00:00:02'
+nft list table inet family_control | grep -q '02:00:00:00:00:02'
+if nft list table inet family_control | grep -q '02:00:00:00:00:01'; then
+	echo 'Removed client still appears in the active table' >&2
+	exit 1
+fi
+rpc removeDevice '{"mac":"02:00:00:00:00:02"}' | ok
+if nft list table inet family_control >/dev/null 2>&1; then
+	echo 'Table remains after removal of all blocked devices' >&2
+	exit 1
+fi
+rpc enroll '{"mac":"02:00:00:00:00:01","alias":"Fixture <name>"}' | ok
 rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":120}' | ok
 if [ "$#" -gt 0 ]; then
 	apk del luci-i18n-family-control-ru luci-app-family-control
