@@ -1,3 +1,9 @@
+# Current release checkpoint
+
+The owner reports all physical v0.2.1-r1 acceptance tests passed on Redmi AX6S, OpenWrt 25.12.5, Linux 6.12.94, with Forkop active and iPhone Safari. PR #3 remains the release branch. The installer is a new release prerequisite. Start with the latest commits and this file.
+
+The installer checkpoint implements an APK path with usign verification against an independently provisioned key, exact signed target and architecture, SHA-256, local paired installation, backup and rollback. A signed migration manifest is required for v0.2.0 packages that were installed manually. Review the installer tests and signing documentation before publishing. Until a trusted public key and release signatures exist and the private repository is explicitly cleared for opening, the public install command and release are blocked. Existing author metadata needs an explicit publication decision. The owner authorized merge after release checks. Keep v0.3.0 and v0.4.0 work after v0.2.1.
+
 # Family Control v0.2.1 handoff
 
 ## Resume here

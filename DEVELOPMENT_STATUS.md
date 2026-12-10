@@ -1,3 +1,7 @@
+## v0.2.1 release preparation
+
+The owner reports successful physical acceptance on Redmi AX6S, OpenWrt 25.12.5, Linux 6.12.94, with Forkop and iPhone Safari, including upgrade, timers, local access, device removal and reboot persistence. Earlier stand tests below describe the previous candidate. The one-command installer has been implemented and passed shell syntax, help output and existing static tests. Release signing and installer lifecycle verification are separate gates.
+
 # Development status
 
 ## v0.2.1-r1 test candidate
