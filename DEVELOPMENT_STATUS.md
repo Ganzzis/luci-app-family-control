@@ -1,6 +1,6 @@
 # Development status
 
-## v0.2.1 in development
+## v0.2.1-r1 test candidate
 
 Stage 0 saved the v0.2.0 baseline and created the [resumable handoff](HANDOFF.md). Local static checks passed. The reported transparent-proxy bypass is the first implementation stage. See the handoff for design, documentation and verification stages.
 
@@ -11,6 +11,10 @@ Stage 2 added transactional per-device removal and a packaged version field. The
 Stage 4 prepared open-source documentation and the future optional Telegram design. The preliminary audit checked links, issue forms, synthetic fixtures, screenshot metadata, and common credential patterns in reachable Git text. Contributor metadata still requires review before public visibility. See the [publication checklist](docs/PUBLICATION_CHECKLIST.md).
 
 Stage 3a completed the standalone synthetic prototype. Chromium and WebKit passed the requested viewport and theme matrix and interaction checks. [Prototype screenshots](docs/screenshots/v0.2.1/README.md) are ready for comparison with the LuCI implementation in stage 3c. Stage 3b saved the local SVG assets, bilingual LuCI redesign, inline duration controls and device removal UI. Static checks and the SDK package build passed. Stage 3c passed the full installed LuCI matrix in Chromium and WebKit on an OpenWrt 25.12.5 container, with long names, a 53-entry list, focus and touch emulation, safe editing, removal and timers. [Twenty-four comparison screenshots](docs/screenshots/v0.2.1/README.md) cover both prototype and LuCI. Native iPhone Safari and keyboard behavior still require hardware testing.
+
+Stage 5 rebuilt the main and Russian APKs with the OpenWrt 25.12.6 SDK for `mediatek/mt7622` and verified both entries in `SHA256SUMS`. The final packages passed upgrade from v0.2.0 and removal on OpenWrt 25.12.5 and 25.12.6 x86_64 userspace. Chromium and WebKit passed the installed matrix again. [Draft PR #3 checks and CI artifacts](https://github.com/Ganzzis/luci-app-family-control/pull/3/checks) track the current branch.
+
+The [physical validation checklist](docs/TEST_PLAN.md#v021-with-the-existing-transparent-proxy) remains open for Redmi AX6S with Forkop and physical iPhone Safari. This is a staging build. Review the [publication checklist](docs/PUBLICATION_CHECKLIST.md) before public visibility.
 
 ## v0.2.0 baseline
 
