@@ -79,7 +79,9 @@ sed "s/^DISTRIB_RELEASE=.*/DISTRIB_RELEASE='24.10.0'/" /tmp/release-original >/e
 reject install install
 cp /tmp/release-original /etc/openwrt_release
 apklist_missing luci-app-family-control
-install install --version 0.2.0-r1
+sh /repo/scripts/bundle-installer-key.sh /tmp/test.pub /tmp/bootstrap
+(cd /tmp/bootstrap && sha256sum -c INSTALLER.sha256)
+sh /tmp/bootstrap/install.sh install --version 0.2.0-r1
 apklist luci-app-family-control 0.2.0-r1
 family-control enroll 02:00:00:00:00:31 'Installer fixture'
 rm -rf /etc/family-control-installer/0.2.0-r1

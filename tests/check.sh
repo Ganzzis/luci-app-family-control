@@ -63,6 +63,7 @@ sh -n tests/luci-fixture.sh
 sh -n install.sh
 sh -n tests/installer.sh
 sh -n scripts/sign-install-manifest.sh
+sh -n scripts/bundle-installer-key.sh
 sh -n tests/proxy.sh
 node --check tests/prototype.cjs
 bash -n scripts/build-sdk.sh

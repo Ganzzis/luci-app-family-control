@@ -8,6 +8,7 @@ lang=luci-i18n-family-control-ru
 base=https://github.com/Ganzzis/luci-app-family-control/releases
 state=/etc/family-control-installer
 config=/etc/config/family_control
+embedded_release_key=
 operation=${1:-install}
 [ "$#" -eq 0 ] || shift
 version=
@@ -125,9 +126,14 @@ fi
 for tool in wget usign sha256sum df; do
 	command -v "$tool" >/dev/null || die "Required tool missing: $tool." "Не найдена утилита: $tool."
 done
-[ -s "$key" ] || die 'Provide the independently trusted release public key with --key.' 'Укажите доверенный публичный ключ релиза через --key.'
 temp=$(mktemp -d /tmp/family-control-install.XXXXXX)
-cp "$key" "$temp/release.pub"
+if [ -s "$key" ]; then
+	cp "$key" "$temp/release.pub"
+elif [ "$key" = "$state/release.pub" ] && [ -n "$embedded_release_key" ]; then
+	printf '%s\n' 'untrusted comment: Family Control release key' "$embedded_release_key" > "$temp/release.pub"
+else
+	die 'Provide the independently trusted release public key with --key.' 'Укажите доверенный публичный ключ релиза через --key.'
+fi
 space() {
 	available=$(df -kP "$1" | awk 'END {print $4}')
 	case "$available" in ''|*[!0-9]*) return 1 ;; esac
