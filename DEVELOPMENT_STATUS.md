@@ -10,7 +10,7 @@ Stage 2 added transactional per-device removal and a packaged version field. The
 
 Stage 4 prepared open-source documentation and the future optional Telegram design. The preliminary audit checked links, issue forms, synthetic fixtures, screenshot metadata, and common credential patterns in reachable Git text. Contributor metadata still requires review before public visibility. See the [publication checklist](docs/PUBLICATION_CHECKLIST.md).
 
-Stage 3a completed the standalone synthetic prototype. Chromium and WebKit passed the requested viewport and theme matrix and interaction checks. [Prototype screenshots](docs/screenshots/v0.2.1/README.md) are ready for comparison with the LuCI implementation in stage 3b.
+Stage 3a completed the standalone synthetic prototype. Chromium and WebKit passed the requested viewport and theme matrix and interaction checks. [Prototype screenshots](docs/screenshots/v0.2.1/README.md) are ready for comparison with the LuCI implementation in stage 3c. Stage 3b saved the local SVG assets, bilingual LuCI redesign, inline duration controls and device removal UI. Static checks and the SDK package build passed. The installed-UI comparison is in progress.
 
 ## v0.2.0 baseline
 
