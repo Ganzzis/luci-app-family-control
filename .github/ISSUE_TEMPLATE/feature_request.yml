@@ -1,0 +1,22 @@
+name: Feature request
+description: Describe a household need or a usability improvement.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation without household identifiers or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What should Family Control do?
+    validations:
+      required: true
+  - type: textarea
+    id: recovery
+    attributes:
+      label: Expectations if the router restarts or settings are reverted
+      description: Relevant for features that change network access or settings.
