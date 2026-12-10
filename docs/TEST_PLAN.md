@@ -30,3 +30,12 @@ For emergency recovery on the test router, run `family-control unblock-all` in t
 3. Check all duration presets, a one-minute custom block and an indefinite block. Close LuCI before the minute expires and independently verify internet access returns. The test should cover both IPv4 and IPv6.
 4. Reboot during a timed block with stock NTP enabled. Confirm the original expiry resumes after clock synchronization. Repeat with a block that expires during reboot and confirm it stays clear. Repeat once with WAN/NTP offline and confirm a saved timer waits for synchronized time.
 5. Apply an indefinite and a timed block, then use Unblock all. Verify both devices recover immediately and stay unblocked after reboot. Remove the package during a timed block and confirm the Family Control table disappears while the existing firewall rules remain.
+
+## v0.2.1 with the existing transparent proxy
+
+1. Save a private configuration backup and verify that a second local administration device has root SSH access. Record firmware, target, proxy version, mode and flow offloading. Keep the existing proxy settings for the comparison.
+2. On the spare Wi-Fi client, turn off cellular data. Confirm its current associated MAC and verify IPv4 and IPv6 connectivity, browser loading, fresh Telegram transfers and uncached YouTube playback with the client unblocked.
+3. Start fresh network activity and leave some connections active. Apply an indefinite block. Confirm fresh requests and active sessions stop transferring, including UDP/443 where used. Check that the selected client can still reach LuCI and local services, reconnect to Wi-Fi and renew its address. Confirm another client still has internet access.
+4. Restore access and confirm fresh traffic returns. Repeat with a short timed block and close LuCI. Test expiry, reload and a router reboot with clock synchronization. Try removing a blocked test device and confirm it regains access while another selected client remains blocked.
+5. Exercise emergency recovery from the second administration device. Verify existing proxy and firewall settings after package removal, and use the [rollback instructions](INSTALLATION.md#roll-back-to-v020) if needed. Record outcomes without private device identifiers or addresses.
+6. On iPhone Safari, test theme switching, menu controls, long names, the inline duration panel and the numeric keyboard. The automated WebKit result is a separate lab result.

@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -15,6 +18,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y nftables iproute2 iputils-ping gettext
       - run: tests/check.sh
       - run: sudo unshare --net tests/firewall.sh
+      - name: Test transparent proxy and DNS redirect
+        run: |
+          sudo modprobe nft_tproxy
+          sudo modprobe nft_redir
+          sudo modprobe nft_chain_nat
+          sudo tests/proxy.sh
   sdk:
     runs-on: ubuntu-24.04
     env:
@@ -90,6 +99,7 @@ jobs:
       - name: Test LuCI in Chromium and WebKit
         run: |
           export NODE_PATH="$RUNNER_TEMP/ui/node_modules" FC_SCREENSHOTS="$RUNNER_TEMP/screenshots"
+          node tests/prototype.cjs
           node tests/ui.cjs
       - uses: actions/upload-artifact@v4
         with:

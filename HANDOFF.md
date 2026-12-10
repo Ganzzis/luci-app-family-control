@@ -4,7 +4,7 @@
 
 Start with this file, [development status](DEVELOPMENT_STATUS.md), [architecture](ARCHITECTURE.md), `AGENTS.md` and `git log -8 --oneline`. Use `dev/v0.2.1` in `Ganzzis/luci-app-family-control`. Fetch and verify the working tree before changing it. The previous checkpoint is tag `v0.2.0` at `7001596158563a4ca471ceaba7d799763c668bee`, with [CI and APKs](https://github.com/Ganzzis/luci-app-family-control/actions/runs/48400972104). The development baseline is PR #2. Keep the v0.2.1 PR in draft. Merge to `main` requires user hardware testing and approval. Leave repository visibility and releases as they are.
 
-After each completed stage run its focused checks and `tests/check.sh`, record results here and in `DEVELOPMENT_STATUS.md`, commit and push. Record design rationale in `ARCHITECTURE.md` or a linked design document. On interruption, resume the first incomplete stage from the remote branch. Untracked files and running processes are disposable.
+After each completed stage run its focused checks and `tests/check.sh`, record results here and in `DEVELOPMENT_STATUS.md`, commit and push. Record design rationale in `ARCHITECTURE.md` or a linked design document. On interruption, resume the first incomplete stage from the remote branch. Inspect any uncommitted work before resuming so unfinished changes can be preserved and validated. Running processes and scratch artifacts are optional.
 
 ## Stages
 
@@ -12,7 +12,7 @@ After each completed stage run its focused checks and `tests/check.sh`, record r
 | --- | --- | --- |
 | 0. Baseline | Complete | v0.2.0 preserved. Branch and handoff established. |
 | 1a. Early ingress implementation | Complete | Installed the `-151` hook with computed connected routes and router addresses. Local real nftables and OpenWrt userspace tests passed. |
-| 1b. Transparent proxy regression | Pending | Block managed MACs before mangle, DNS redirect and TPROXY in prerouting. Dynamically spare local destinations and DHCP, ARP and NDP. Retain both block modes, offload safeguards, local recovery and atomic reconfiguration. Test IPv4 and IPv6 TCP, UDP/QUIC transport, established sessions, a real DNS redirect and TPROXY with policy routing. |
+| 1b. Transparent proxy regression | Complete on laboratory kernel | Block managed MACs before mangle, DNS redirect and TPROXY in prerouting. Dynamically spare local destinations and DHCP, ARP and NDP. Retain both block modes, offload safeguards, local recovery and atomic reconfiguration. Test IPv4 and IPv6 TCP, UDP/QUIC transport, established sessions, a real DNS redirect and TPROXY with policy routing. |
 | 2. Device removal | Complete | Scoped LuCI/write RPC operation with strict MAC validation. Atomically remove enrollment and its active rule, retain the prior effective state if renewal fails, test compatibility across upgrade and uninstall. |
 | 3a. Standalone design reference | Complete | HTML/CSS/JS with synthetic data, browser checks and twelve screenshots. |
 | 3b. LuCI UI implementation | Complete | Source and package build passed. |
@@ -30,7 +30,7 @@ v0.2.0 shipped timed nft sets, passive discovery, UCI migration, scoped RPC ACLs
 
 Stage 2 adds transactional device removal and package version reporting. The mt7622 SDK build and OpenWrt 25.12.6 upgrade from v0.2.0 passed. The fixture verifies invalid and unknown MAC rejection, preservation after a refused offload mutation, selective removal of a timed block, cleanup of the last blocked device, and APK removal.
 
-Stage 1a adds the pre-proxy packet path and retains the forward WAN backstop. `tests/check.sh`, the Docker-isolated real `tests/firewall.sh` data path, and the OpenWrt 25.12.6 userspace RPC/timer fixture passed. The local shared kernel lacks nftables TPROXY, so use a hosted kernel with the required modules for stage 1b. The production hook avoids the FIB expression by populating explicit router-address and local-prefix sets. See [architecture](ARCHITECTURE.md#early-lan-ingress-in-v021). Stage 1a does not establish Forkop compatibility.
+Stage 1a adds the pre-proxy packet path and retains the forward WAN backstop. `tests/check.sh`, the Docker-isolated real `tests/firewall.sh` data path, and the OpenWrt 25.12.6 userspace RPC/timer fixture passed. The production hook avoids the FIB expression by populating explicit router-address and local-prefix sets. See [architecture](ARCHITECTURE.md#early-lan-ingress-in-v021). Stage 1b passed real TPROXY and DNS redirect on a disposable QEMU Debian Linux 6.12.117 kernel with Alpine userspace. The fixture reproduced the old forward-only bypass, verified marked policy routing and early drops, and preserved router, LAN, resolver, peer and DHCP access. Its UDP/443 cases verify the QUIC transport path. Hardware verification with Forkop remains pending.
 
 Stage 4 prepared bilingual documentation, the roadmap, changelog, security and contribution policies, issue forms, local recovery and rollback instructions, and an opt-in Telegram architecture. Local links and anchors, forms, synthetic fixture data and the preliminary Git secret-pattern scan were checked. [Publication checklist](docs/PUBLICATION_CHECKLIST.md) records the metadata review still required before public visibility.
 
@@ -39,7 +39,7 @@ Stage 3a delivered the standalone [design](design/) and [prototype images](docs/
 ## Repeatable checks
 
 - `tests/check.sh` validates scripts, JSON, translations and privileged inputs.
-- `sudo unshare --net tests/firewall.sh` runs the real packet-path test in a disposable network namespace.
+- `sudo unshare --net tests/firewall.sh` runs the basic packet-path test in a disposable network namespace. On a disposable Linux host with Python 3.12+, load `nft_tproxy`, `nft_redir` and `nft_chain_nat`, then run `sudo tests/proxy.sh` for the real transparent proxy regression. The Cloud container kernel lacks these modules. CI uses its host kernel, and the local test used a disposable QEMU guest.
 - `scripts/build-sdk.sh <fresh-sdk> <artifact-dir>` builds both APKs. Use the SDK URL and digest in `.github/workflows/ci.yml`.
 - The same workflow documents the disposable OpenWrt rootfs, APK lifecycle commands and browser fixture. Verify both jobs and the screenshot job on the current commit.
 - Only use synthetic addresses, device names and credentials in fixtures and screenshots. Keep machine-specific artifacts under the workspace's `work/` directory.

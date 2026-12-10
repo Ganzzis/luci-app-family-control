@@ -60,6 +60,8 @@ find root -type f \( -name '*.sh' -o -perm -100 \) -exec sh -c 'for file do sh -
 sh -n root/etc/hotplug.d/iface/95-family-control
 sh -n root/etc/hotplug.d/ntp/95-family-control
 sh -n tests/luci-fixture.sh
+sh -n tests/proxy.sh
+node --check tests/prototype.cjs
 bash -n scripts/build-sdk.sh
 node --check tests/ui.cjs
 node --check htdocs/luci-static/resources/view/family-control.js
@@ -70,6 +72,7 @@ import json
 import re
 for path in Path('root').rglob('*.json'):
     json.loads(path.read_text())
+compile(Path('tests/proxy_fixture.py').read_text(), 'tests/proxy_fixture.py', 'exec')
 js = Path('htdocs/luci-static/resources/view/family-control.js').read_text()
 acl = json.loads(Path('root/usr/share/rpcd/acl.d/luci-app-family-control.json').read_text())
 acl = acl['luci-app-family-control']

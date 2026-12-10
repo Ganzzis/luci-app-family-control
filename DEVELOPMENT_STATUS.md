@@ -4,7 +4,7 @@
 
 Stage 0 saved the v0.2.0 baseline and created the [resumable handoff](HANDOFF.md). Local static checks passed. The reported transparent-proxy bypass is the first implementation stage. See the handoff for design, documentation and verification stages.
 
-Stage 1a added early LAN ingress filtering and kept the WAN forward backstop. Static checks, real IPv4/IPv6 packet tests in isolated Linux namespaces, and the OpenWrt 25.12.6 userspace RPC/timer fixture passed. Real TPROXY regression coverage and physical verification remain pending.
+Stage 1a added early LAN ingress filtering and kept the WAN forward backstop. Static checks, real IPv4/IPv6 packet tests in isolated Linux namespaces, and the OpenWrt 25.12.6 userspace RPC/timer fixture passed. Stage 1b passed real TPROXY, policy routing, DNS redirect and IPv4/IPv6 packet tests in a QEMU Linux 6.12.117 guest. It reproduced the v0.2.0 bypass as a control, then verified drops before interception for new and established TCP/UDP, including UDP/443, and allowed local services, other clients, timed expiry and recovery. Physical verification with Forkop remains pending.
 
 Stage 2 added transactional per-device removal and a packaged version field. The isolated mt7622 APK build and OpenWrt 25.12.6 userspace lifecycle test passed, including upgrade from v0.2.0, rejected writes, removal of an active timed block, preservation of a second device, cleanup after the last block and package removal.
 
