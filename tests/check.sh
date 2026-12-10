@@ -74,7 +74,7 @@ js = Path('htdocs/luci-static/resources/view/family-control.js').read_text()
 acl = json.loads(Path('root/usr/share/rpcd/acl.d/luci-app-family-control.json').read_text())
 acl = acl['luci-app-family-control']
 assert set(acl['read']['ubus']['family-control']) == {'status', 'discover'}
-assert set(acl['write']['ubus']['family-control']) == {'enroll', 'setBlocked', 'blockFor', 'unblockAll'}
+assert set(acl['write']['ubus']['family-control']) == {'enroll', 'setBlocked', 'blockFor', 'removeDevice', 'unblockAll'}
 po = Path('po/ru/family-control.po').read_text()
 assert set(re.findall(r"_\('([^']+)'\)", js)) == set(re.findall(r'^msgid "(.+)"$', po, re.M))
 PY

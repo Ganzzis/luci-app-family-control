@@ -157,7 +157,7 @@ reconcile_rules() {
 }
 
 status() {
-	local active expected section key blocked icon
+	local active expected section key blocked icon version
 	inspect
 	active="$(nft list table inet family_control 2>/dev/null)"
 	expected="family-control:$(policy_fingerprint)/"
@@ -177,6 +177,9 @@ status() {
 	json_init
 	json_add_boolean ok 1
 	json_add_string health "$health"
+	if [ -r /usr/share/family-control/version ] && read -r version < /usr/share/family-control/version; then
+		json_add_string version "$version"
+	fi
 	json_add_array devices
 	for section in $sections; do
 		key="family_control.$section"
@@ -263,6 +266,8 @@ case "$1:$#" in
 		[ "$#" -eq 3 ] || valid_icon "$4" || fail input ;;
 	block-for:3)
 		valid_mac "$2" && valid_seconds "$3" || fail input ;;
+	remove-device:2)
+		valid_mac "$2" || fail input ;;
 	set-blocked:3)
 		valid_mac "$2" || fail input
 		case "$3" in 0|1) ;; *) fail input ;; esac ;;
@@ -314,9 +319,14 @@ case "$1" in
 		fi
 		stage commit family_control
 		success ;;
-	set-blocked|block-for)
+	remove-device|set-blocked|block-for)
 		key="family_control.d_$(printf '%s' "$2" | tr -d :)"
 		[ "$(uci -q -t "$work" get "$key.mac")" = "$2" ] || fail unknown
+		if [ "$1" = remove-device ]; then
+			stage delete "$key"
+			commit_rules
+			exit 0
+		fi
 		clear_timer "$key"
 		if [ "$1" = block-for ]; then
 			stage set "$key.blocked=1"

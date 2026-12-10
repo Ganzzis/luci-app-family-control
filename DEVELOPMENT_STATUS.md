@@ -6,6 +6,8 @@ Stage 0 saved the v0.2.0 baseline and created the [resumable handoff](HANDOFF.md
 
 Stage 1a added early LAN ingress filtering and kept the WAN forward backstop. Static checks, real IPv4/IPv6 packet tests in isolated Linux namespaces, and the OpenWrt 25.12.6 userspace RPC/timer fixture passed. Real TPROXY regression coverage and physical verification remain pending.
 
+Stage 2 added transactional per-device removal and a packaged version field. The isolated mt7622 APK build and OpenWrt 25.12.6 userspace lifecycle test passed, including upgrade from v0.2.0, rejected writes, removal of an active timed block, preservation of a second device, cleanup after the last block and package removal.
+
 ## v0.2.0 baseline
 
 **v0.2.0-r1** is a test build for OpenWrt 25.12.x, initially Redmi Router AX6S (`mediatek/mt7622`, `aarch64_cortex-a53`). The v0.1.0 source is preserved at [tag v0.1.0](https://github.com/Ganzzis/luci-app-family-control/tree/v0.1.0). The user reports that v0.1.0 installed on a physical Redmi AX6S running OpenWrt 25.12.5 and blocked internet access for a Xiaomi 15.

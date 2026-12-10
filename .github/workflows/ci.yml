@@ -2,7 +2,7 @@ name: Family Control CI
 on:
   pull_request:
   push:
-    branches: [dev/mvp-foundation, dev/v0.2.0]
+    branches: [dev/mvp-foundation, dev/v0.2.0, dev/v0.2.1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,10 +46,10 @@ jobs:
           curl -fLSs --retry 3 "https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/$ROOTFS" -o "$RUNNER_TEMP/$ROOTFS"
           printf '%s  %s\n' "$ROOTFS_SHA256" "$RUNNER_TEMP/$ROOTFS" | sha256sum -c -
           docker import "$RUNNER_TEMP/$ROOTFS" family-control-test:25.12.6
-          git worktree add --detach "$RUNNER_TEMP/v01/luci-app-family-control" v0.1.0
-          mkdir "$RUNNER_TEMP/sdk-v01"
-          tar --zstd -xf "$RUNNER_TEMP/$SDK_NAME" --strip-components=1 -C "$RUNNER_TEMP/sdk-v01"
-          "$RUNNER_TEMP/v01/luci-app-family-control/scripts/build-sdk.sh" "$RUNNER_TEMP/sdk-v01" "$RUNNER_TEMP/baseline"
+          git worktree add --detach "$RUNNER_TEMP/v02/luci-app-family-control" v0.2.0
+          mkdir "$RUNNER_TEMP/sdk-v02"
+          tar --zstd -xf "$RUNNER_TEMP/$SDK_NAME" --strip-components=1 -C "$RUNNER_TEMP/sdk-v02"
+          "$RUNNER_TEMP/v02/luci-app-family-control/scripts/build-sdk.sh" "$RUNNER_TEMP/sdk-v02" "$RUNNER_TEMP/baseline"
           docker run --rm --cap-add=NET_ADMIN \
             -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/baseline:/baseline:ro" \
             -v "$RUNNER_TEMP/artifacts:/upgrade:ro" -e FAMILY_CONTROL_UPGRADE_DIR=/upgrade \
