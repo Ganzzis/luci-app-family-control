@@ -1,6 +1,6 @@
 # Family Control — product specification
 
-Status: initial design, not an installed or validated release.
+See [Development status](DEVELOPMENT_STATUS.md) for implemented behavior and test results.
 
 ## Goal
 Local parental internet-access control in OpenWrt LuCI. A parent using the home LAN can select a managed device and switch its WAN access on or off.

@@ -91,3 +91,19 @@ nft delete table inet family_control
 nft list table inet fw4 >/dev/null
 probe "$client_pid" 4 203.0.113.2
 probe "$client_pid" 6 2001:db8:3::2
+{
+	printf '%s\n' 'table inet family_control {'
+	render_chain '' uplink '02:00:00:00:00:01 timeout 8s'
+	printf '}\n'
+} > "$rules"
+nft -c -f "$rules"
+nft -f "$rules"
+if probe "$client_pid" 4 203.0.113.2 || probe "$client_pid" 6 2001:db8:3::2; then
+	echo 'Temporarily blocked client reached uplink' >&2
+	exit 1
+fi
+probe "$other_pid" 4 203.0.113.2
+probe "$other_pid" 6 2001:db8:3::2
+sleep 5
+probe "$client_pid" 4 203.0.113.2
+probe "$client_pid" 6 2001:db8:3::2

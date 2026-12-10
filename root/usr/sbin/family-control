@@ -1,6 +1,7 @@
 #!/bin/sh
 
 . /usr/share/family-control/common.sh
+. /usr/share/family-control/timers.sh
 . /usr/share/libubox/jshn.sh
 
 export LC_ALL=C
@@ -27,6 +28,8 @@ read_config() {
 	sections="$(printf '%s\n' "$records" |
 		sed -n 's/^family_control\.\(d_[0-9a-f]\{12\}\)=device$/\1/p')"
 	macs=
+	timed=
+	policy=
 	for section in $sections; do
 		mac="$(uci -q -t "$work" get "family_control.$section.mac")"
 		blocked="$(uci -q -t "$work" get "family_control.$section.blocked")"
@@ -34,14 +37,21 @@ read_config() {
 			config_error
 		case "$blocked" in
 			0) ;;
-			1) macs="${macs:+$macs, }$mac" ;;
+			1)
+				read_timer "family_control.$section"
+				policy="$policy $mac/$timer_boot/$timer_uptime/$timer_epoch/$waiting"
+				if [ -z "$timer_boot$timer_uptime$timer_epoch" ]; then
+					macs="${macs:+$macs, }$mac"
+				elif [ "$remaining" -gt 0 ]; then
+					timed="${timed:+$timed, }$mac timeout ${remaining}s"
+				fi ;;
 			*) config_error ;;
 		esac
 	done
 }
 
 config_error() {
-	if [ "$command" = reconcile ]; then
+	if [ "$command" = reconcile ] || [ "$command" = clock-sync ]; then
 		clear_runtime || fail recovery
 	fi
 	fail config
@@ -56,7 +66,7 @@ clear_runtime() {
 inspect() {
 	health=
 	wan=
-	[ -n "$macs" ] || return 0
+	[ -n "$macs$timed" ] || return 0
 	local rendered active
 	active="$(nft list table inet fw4 2>/dev/null)" || { health=firewall; return; }
 	rendered="$(fw4 print 2>/dev/null)" || { health=firewall; return; }
@@ -73,14 +83,22 @@ inspect() {
 	[ -n "$wan" ] || health=wan
 }
 
+policy_fingerprint() {
+	local hash
+	hash="$(printf '%s' "$policy" | sha256sum)"
+	# Keep the two fingerprints under nftables' 128-byte comment limit.
+	printf '%.32s' "${hash%% *}"
+}
+
 prepare_rules() {
-	render_chain "$macs" "$wan" > "$work/chain" || return 1
-	fingerprint="$(sha256sum < "$work/chain")"
-	fingerprint="${fingerprint%% *}"
+	render_chain "$macs" "$wan" "$timed" > "$work/chain" || return 1
+	local placement
+	placement="$(printf '%s' "$wan" | sha256sum)"
 	{
 		printf '%s\n' 'add table inet family_control' 'delete table inet family_control'
-		if [ -n "$macs" ]; then
-			printf 'table inet family_control {\n comment "family-control:%s"\n' "$fingerprint"
+		if [ -n "$macs$timed" ]; then
+			printf 'table inet family_control {\n comment "family-control:%s/%s"\n' \
+				"$(policy_fingerprint)" "${placement%% *}"
 			cat "$work/chain"
 			printf '}\n'
 		fi
@@ -97,6 +115,7 @@ stage() {
 }
 
 commit_rules() {
+	read_config
 	inspect
 	[ -z "$health" ] || fail "$health"
 	apply_rules || fail apply
@@ -113,26 +132,59 @@ commit_rules() {
 	success
 }
 
-status() {
+reconcile_rules() {
 	inspect
-	if [ -n "$macs" ] && [ -z "$health" ]; then
-		if ! prepare_rules ||
-			! nft list table inet family_control 2>/dev/null |
-				grep -Fq "comment \"family-control:$fingerprint\""; then
-			health=unapplied
-		fi
-	elif [ -z "$macs" ] && nft list table inet family_control >/dev/null 2>&1; then
-		health=unapplied
+	if [ -n "$health" ]; then
+		clear_runtime || fail recovery
+		fail "$health"
+	fi
+	apply_rules || fail apply
+}
+
+status() {
+	local active expected placement section key blocked icon
+	inspect
+	active="$(nft list table inet family_control 2>/dev/null)"
+	expected="family-control:$(policy_fingerprint)/"
+	if [ -n "$macs$timed" ] && [ -z "$health" ]; then
+		placement="$(printf '%s' "$wan" | sha256sum)"
+		expected="$expected${placement%% *}"
+		case "$active" in
+			*"$expected"*) ;;
+			*) health=unapplied ;;
+		esac
+	elif [ -z "$macs$timed" ] && [ -n "$active" ]; then
+		# A matching table can contain timed elements that have expired in the kernel.
+		case "$active" in
+			*"$expected"*) ;;
+			*) health=unapplied ;;
+		esac
 	fi
 	json_init
 	json_add_boolean ok 1
 	json_add_string health "$health"
 	json_add_array devices
 	for section in $sections; do
+		key="family_control.$section"
+		icon="$(uci -q -t "$work" get "$key.icon")"
+		valid_icon "$icon" || icon=device
+		blocked="$(uci -q -t "$work" get "$key.blocked")"
 		json_add_object ''
-		json_add_string mac "$(uci -q -t "$work" get "family_control.$section.mac")"
-		json_add_string alias "$(uci -q -t "$work" get "family_control.$section.alias")"
-		json_add_boolean blocked "$(uci -q -t "$work" get "family_control.$section.blocked")"
+		json_add_string mac "$(uci -q -t "$work" get "$key.mac")"
+		json_add_string alias "$(uci -q -t "$work" get "$key.alias")"
+		json_add_string icon "$icon"
+		if [ "$blocked" = 1 ]; then
+			read_timer "$key"
+			if [ "$remaining" -gt 0 ]; then
+				json_add_int remaining "$remaining"
+			elif [ -n "$timer_boot$timer_uptime$timer_epoch" ]; then
+				blocked=0
+			fi
+			if [ "$waiting" = 1 ]; then
+				json_add_boolean waitingForClock 1
+			fi
+		fi
+		json_add_boolean blocked "$blocked"
 		json_close_object
 	done
 	json_close_array
@@ -192,12 +244,15 @@ observation() {
 
 # These checks precede any configuration or nftables access.
 case "$1:$#" in
-	enroll:3)
-		valid_mac "$2" && valid_alias "$3" || fail input ;;
+	enroll:3|enroll:4)
+		valid_mac "$2" && valid_alias "$3" || fail input
+		[ "$#" -eq 3 ] || valid_icon "$4" || fail input ;;
+	block-for:3)
+		valid_mac "$2" && valid_seconds "$3" || fail input ;;
 	set-blocked:3)
 		valid_mac "$2" || fail input
 		case "$3" in 0|1) ;; *) fail input ;; esac ;;
-	status:1|discover:1|unblock-all:1|reconcile:1|clear-runtime:1|activate:1|retire:1) ;;
+	status:1|discover:1|unblock-all:1|reconcile:1|clock-sync:1|clear-runtime:1|activate:1|retire:1) ;;
 	*) fail input ;;
 esac
 
@@ -218,8 +273,13 @@ case "$1" in
 	clear-runtime) clear_runtime || fail recovery; exit 0 ;;
 	discover) discover; exit 0 ;;
 esac
-[ ! -e "$disabled" ] || fail disabled
+clock_file=/var/run/family-control.clock
+load_clock
 command="$1"
+if [ "$command" = clock-sync ]; then
+	save_clock || fail clock
+fi
+[ ! -e "$disabled" ] || fail disabled
 if [ "$command" = unblock-all ]; then
 	clear_runtime || fail recovery
 fi
@@ -235,25 +295,33 @@ case "$1" in
 		fi
 		[ "$(uci -q -t "$work" get "$key.mac")" = "$2" ] || fail config
 		stage set "$key.alias=$3"
+		if [ "$#" -eq 4 ]; then
+			stage set "$key.icon=$4"
+		fi
 		stage commit family_control
 		success ;;
-	set-blocked)
+	set-blocked|block-for)
 		key="family_control.d_$(printf '%s' "$2" | tr -d :)"
 		[ "$(uci -q -t "$work" get "$key.mac")" = "$2" ] || fail unknown
-		stage set "$key.blocked=$3"
-		read_config
+		clear_timer "$key"
+		if [ "$1" = block-for ]; then
+			stage set "$key.blocked=1"
+			stage set "$key.block_boot=$boot_id"
+			stage set "$key.block_uptime=$((uptime + $3))"
+			if [ -n "$epoch" ]; then
+				stage set "$key.block_until=$((epoch + $3))"
+			fi
+		else
+			stage set "$key.blocked=$3"
+		fi
 		commit_rules ;;
 	unblock-all)
 		for section in $sections; do
 			stage set "family_control.$section.blocked=0"
+			clear_timer "family_control.$section"
 		done
 		stage commit family_control
 		success ;;
-	reconcile)
-		inspect
-		if [ -n "$health" ]; then
-			clear_runtime || fail recovery
-			fail "$health"
-		fi
-		apply_rules || fail apply ;;
+	clock-sync) persist_wall_deadlines ;;
+	reconcile) reconcile_rules ;;
 esac
