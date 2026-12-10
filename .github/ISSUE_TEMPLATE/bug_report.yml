@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For security-sensitive bypasses, unauthorized access or possible denial of service, see [SECURITY.md](https://github.com/Ganzzis/luci-app-family-control/blob/dev/v0.2.1/SECURITY.md) before posting. Omit real device names, network identifiers, credentials and full router backups.
+        For security-sensitive bypasses, unauthorized access or possible denial of service, see [SECURITY.md](https://github.com/Ganzzis/luci-app-family-control/blob/main/SECURITY.md) before posting. Omit real device names, network identifiers, credentials and full router backups.
   - type: input
     id: version
     attributes:

@@ -14,7 +14,9 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Confirm provenance
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,14 +30,14 @@ jobs:
             jq -e '.workflow_run.id == 48592624069 and .name == "family-control-mt7622-apks" and .expired == false'
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16332942782" |
             jq -e '.workflow_run.id == 48400972104 and .name == "family-control-mt7622-apks" and .expired == false'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           artifact-ids: 16427587500
           merge-multiple: true
           path: ${{ runner.temp }}/candidate
           github-token: ${{ github.token }}
           run-id: 48592624069
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           artifact-ids: 16332942782
           merge-multiple: true
@@ -53,7 +55,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/candidate:/candidate:ro" \
             -v "$RUNNER_TEMP/baseline:/baseline:ro" -v "$RUNNER_TEMP/bundle:/bundle" \
             family-control-signature-test /bin/sh /repo/scripts/verify-release-bundle.sh /repo/release/v0.2.1 /candidate /baseline /bundle
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: family-control-v0.2.1-verified-release
           path: ${{ runner.temp }}/bundle

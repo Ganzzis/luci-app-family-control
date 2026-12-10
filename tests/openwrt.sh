@@ -98,7 +98,9 @@ rpc setBlocked '{"mac":"02:00:00:00:00:01","blocked":true}' | ok
 if [ -n "${FAMILY_CONTROL_UPGRADE_DIR:-}" ]; then
 	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.2.0-r1 '
 	apk add --allow-untrusted "$FAMILY_CONTROL_UPGRADE_DIR"/*.apk
-	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.2.1-r1 '
+	apk list --installed luci-app-family-control | grep -q '^luci-app-family-control-0.2.1-r2 '
+	cmp /repo/LICENSE /usr/share/licenses/luci-app-family-control/LICENSE
+	cmp /repo/LICENSE /usr/share/licenses/luci-i18n-family-control-ru/LICENSE
 	kill "$daemon"
 	wait "$daemon" || true
 	start_rpcd
@@ -161,7 +163,7 @@ rpc unblockAll | ok
 device_blocked false
 test -z "$(uci -q get "$forever_key.block_until")"
 rpc blockFor '{"mac":"02:00:00:00:00:01","seconds":120}' | ok
-test "$(rpc status | jsonfilter -e '@.version')" = 0.2.1-r1
+test "$(rpc status | jsonfilter -e '@.version')" = 0.2.1-r2
 rpc removeDevice '{"mac":"invalid"}' | error input
 rpc removeDevice '{"mac":"02:00:00:00:00:10"}' | error unknown
 rpc enroll '{"mac":"02:00:00:00:00:02","alias":"Peer"}' | ok

@@ -14,7 +14,9 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y nftables iproute2 iputils-ping gettext
       - run: tests/check.sh
       - run: sudo unshare --net tests/firewall.sh
@@ -30,8 +32,9 @@ jobs:
       SDK_NAME: openwrt-sdk-25.12.6-mediatek-mt7622_gcc-14.3.0_musl.Linux-x86_64.tar.zst
       SDK_SHA256: 1b8dd1f1a8de9820fc6ed859cb1032904afcc8d1e25f5e4ed85fc41ed755e021
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - run: |
           sudo apt-get update
@@ -46,7 +49,7 @@ jobs:
         run: |
           cp install.sh "$RUNNER_TEMP/artifacts/install.sh"
           (cd "$RUNNER_TEMP/artifacts" && sha256sum install.sh > INSTALLER.sha256)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: family-control-mt7622-apks
           path: ${{ runner.temp }}/artifacts
@@ -71,6 +74,8 @@ jobs:
             -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/baseline:/baseline:ro" \
             -v "$RUNNER_TEMP/artifacts:/candidate:ro" \
             family-control-test:25.12.6 /bin/sh /repo/tests/installer.sh
+          docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" \
+            family-control-test:25.12.6 /bin/sh /repo/tests/bootstrap-trust.sh
   ui:
     needs: sdk
     runs-on: ubuntu-24.04
@@ -79,8 +84,10 @@ jobs:
       ROOTFS: openwrt-25.12.5-x86-64-generic-targz-rootfs.tar.gz
       ROOTFS_SHA256: 4f191a9684949b15db02bb1ccdacaa8192ffb4598ce92e70b5337ca50df7912a
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: family-control-mt7622-apks
           path: ${{ runner.temp }}/artifacts
@@ -109,7 +116,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/ui/node_modules" FC_SCREENSHOTS="$RUNNER_TEMP/screenshots"
           node tests/prototype.cjs
           node tests/ui.cjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: family-control-luci-screenshots
           path: ${{ runner.temp }}/screenshots

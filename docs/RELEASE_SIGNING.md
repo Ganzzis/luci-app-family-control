@@ -14,7 +14,22 @@ The installer accepts only the project’s HTTPS GitHub Releases endpoints. It r
    ```
 
 4. Embed the independently trusted public key with `scripts/bundle-installer-key.sh family-control.pub candidate`. This replaces the development bootstrap and emits the final `INSTALLER.sha256`. Authenticate that digest out of band so first use trusts the reviewed bootstrap and its embedded key. Verify both detached signatures against the independently trusted public key. Include the two v0.2.1 APKs, primary manifest and signature, both signed v0.2.0 recovery APKs and their versioned manifest/signature, the installer and its separate digest. Keep the main `SHA256SUMS` for the two v0.2.1 APKs. Sign a recovery pair from the preserved v0.2.0 CI checkpoint, not a reconstruction from an arbitrary installed router.
-5. Verify the downloadable bytes and script digest before advertising installation. Keep the installer command unpublished until the signed release and the bootstrap trust path have been verified.
+5. Include the full `LICENSE` with the release. Publish the exact bootstrap SHA-256 through a maintainer channel independent of the release page, or publish a detached `usign` signature for a checksum record that users verify with a previously trusted public key. Verify the downloadable bytes before advertising installation.
+
+## Verify the v0.2.1 bootstrap independently
+
+Obtain the exact `install.sh` SHA-256 and the full release public key from a maintainer channel you already trust and that uses separate credentials from GitHub Releases. The expected fingerprint is `ac6081f1e2a7f7ab`. Use it as a cross-check on the independently received key. A checksum or public key obtained only from the same release page as the installer does not establish trust.
+
+From a private download directory on a trusted machine, verify the published installer against the independently received digest. Use the exact value received in place of `EXPECTED_SHA256`. Compare the displayed fingerprint with the one received from the maintainer.
+
+```sh
+printf '%s  install.sh\n' 'EXPECTED_SHA256' | sha256sum -c -
+usign -F -p /path/to/trusted-release.pub
+```
+
+When both checks pass, copy the verified script and independently received key to the router over a trusted connection and run `sh ./install.sh install --version 0.2.1-r1 --key /path/to/trusted-release.pub`. The explicit key pins subsequent operations to the same trust anchor. Keep the full [MIT notice](../LICENSE) with any copies of the installer and packages.
+
+For maintainers, [`BOOTSTRAP.sha256`](../release/v0.2.1/BOOTSTRAP.sha256) is the prepared record for the original installer, public key and full MIT license. It has no production signature yet. Compare the three entries with the verified v0.2.1 files, then sign the exact record on the signing machine with `usign -S -s /secure/family-control.sec -m BOOTSTRAP.sha256 -x BOOTSTRAP.sha256.sig`. Once the approved record and detached signature are available, users with an independently authenticated copy of the verifier and an already trusted copy of the key can run `sh scripts/verify-release-trust.sh DOWNLOAD_DIR /path/to/trusted-release.pub`. The verifier authenticates the record, compares the downloaded and trusted keys, checks all three files and confirms the installer embeds the trusted key.
 
 ## Router operations
 
