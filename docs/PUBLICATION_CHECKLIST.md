@@ -1,5 +1,20 @@
 # Public repository preparation
 
+## v0.2.1 owner checklist
+
+1. Review the publication-hardening PR and merge it after CI passes. The one-off upload workflow for `ops/v0.2.1-release-upload` is disabled on GitHub. Its branch and completed run stay available for provenance. For future release workflows, grant `contents: write` only to a short publication job that uses a reviewed environment. Verify the repository's **Settings → Actions → General → Workflow permissions**, fork approval and write-token settings with owner access. Ordinary CI needs only `contents: read`. The original-artifact verifier also needs `actions: read`.
+2. Authenticate the v0.2.1 installer digest and full public key through a separately controlled maintainer channel, such as a trusted maintainer website or an existing verified signing identity. Alternatively, sign the prepared bootstrap record offline and supply its signature to users who already trust the public key. Confirm the instructions against the actual downloaded release. Enable immutable releases for new versions if available. The v0.2.1 release reports `immutable: false`, so the independent check remains important. [Bootstrap verification](RELEASE_SIGNING.md#verify-the-v021-bootstrap-independently)
+3. Approve attaching the complete MIT `LICENSE` to v0.2.1. From a checkout with the v0.2.1 tag, obtain the exact file with `git show v0.2.1:LICENSE > /path/to/staging/LICENSE`. Its SHA-256 is `286ffb3c7e3d128e9ed1e4c050567403091a01ac599694c018bf254148db5f39`. After approval, attach that file by itself using `gh release upload v0.2.1 /path/to/staging/LICENSE --repo Ganzzis/luci-app-family-control`. Confirm it alongside the 12 original attachments and compare their digests. The next SDK revision embeds the full notice in both APKs at `/usr/share/licenses/<package>/LICENSE`.
+4. Confirm a functional private contact using the steps below before approving a public opening. If the private-reporting control requires public visibility, establish and test a separate private address or encrypted contact first and publish only that approved contact in `SECURITY.md`.
+
+## Private reporting
+
+1. As repository owner, open **Settings → Security and quality → Advanced Security**. Find **Private vulnerability reporting** and select **Enable** if the control is available. GitHub documents this feature for public repositories. If the control is unavailable while the repository is private, use the tested private contact described above as the pre-publication channel. [GitHub configuration guide](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository)
+2. Under **Watch → Custom**, subscribe to **Security alerts** and check the notifications destination. Ask a trusted account with no repository write or admin role to open **Security → Advisories → Report a vulnerability** and send a clearly labeled test report containing no actual vulnerability or private router data.
+3. In the owner account, verify the report appears as a private draft security advisory, the notification arrives and no public issue was created. Close the test report privately. Update `SECURITY.md` only after successful delivery. If using a separate mailbox or encrypted contact, verify delivery and reply in both directions before publishing the verified address or key.
+
+## Earlier audit context
+
 The v0.2.1 working branch and its test builds are for private validation. Repository visibility, release publication and removal of historical data require separate approval.
 
 ## Audit record

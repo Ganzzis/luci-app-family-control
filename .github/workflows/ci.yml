@@ -74,6 +74,8 @@ jobs:
             -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/baseline:/baseline:ro" \
             -v "$RUNNER_TEMP/artifacts:/candidate:ro" \
             family-control-test:25.12.6 /bin/sh /repo/tests/installer.sh
+          docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" \
+            family-control-test:25.12.6 /bin/sh /repo/tests/bootstrap-trust.sh
   ui:
     needs: sdk
     runs-on: ubuntu-24.04

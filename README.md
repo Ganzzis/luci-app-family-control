@@ -8,7 +8,7 @@ No account, telemetry or external dashboard assets are required. The router's ex
 
 ## Installer and test build
 
-The installer is being verified for the signed v0.2.1 release. Its trust and release preparation are described in [release signing](docs/RELEASE_SIGNING.md).
+The signed v0.2.1 release includes an installer. Verify its digest and release key through a trusted channel independent of the release page before running it. Keep the full [MIT notice](LICENSE) with copies you redistribute. [Bootstrap verification](docs/RELEASE_SIGNING.md#verify-the-v021-bootstrap-independently)
 
 **v0.2.1-r1 is intended for controlled testing.** The current SDK target is OpenWrt 25.12.x with APK, LuCI and firewall4. The initial hardware target is Xiaomi Redmi Router AX6S (`mediatek/mt7622`, `aarch64_cortex-a53`). The built artifacts and exact verification results are listed in the [development status](DEVELOPMENT_STATUS.md). Consult the [platform and network limits](docs/INSTALLATION.md#platform-and-network-limits) before testing.
 

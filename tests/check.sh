@@ -64,6 +64,8 @@ sh -n install.sh
 sh -n tests/installer.sh
 sh -n scripts/sign-install-manifest.sh
 sh -n scripts/bundle-installer-key.sh
+sh -n scripts/verify-release-trust.sh
+sh -n tests/bootstrap-trust.sh
 sh -n tests/proxy.sh
 node --check tests/prototype.cjs
 bash -n scripts/build-sdk.sh

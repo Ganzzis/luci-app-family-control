@@ -49,7 +49,7 @@ async function matrix(page, engine) {
 	const panel = page.locator('.fc-dashboard');
 	await panel.getByRole('heading', { name: 'Мои устройства' }).waitFor();
 	await panel.getByRole('heading', { name: 'Family Control', exact: true }).waitFor();
-	await panel.getByText('Family Control 0.2.1-r1', { exact: true }).waitFor();
+	await panel.getByText('Family Control 0.2.1-r2', { exact: true }).waitFor();
 	for (const width of viewports) {
 		await page.setViewportSize({ width, height: 900 });
 		for (const theme of [ 'light', 'dark' ]) {

@@ -1,5 +1,7 @@
 # Staging installation and recovery
 
+For GitHub Release v0.2.1, follow the [bootstrap verification instructions](RELEASE_SIGNING.md#verify-the-v021-bootstrap-independently) before running the installer as root. The current APKs are covered by the [full MIT notice](../LICENSE). Keep that notice with the APKs when passing them on. The steps below cover test builds from CI.
+
 ## Platform and network limits
 
 | Environment | Scope |

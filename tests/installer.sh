@@ -13,7 +13,7 @@ mkdir -p /tmp/releases/latest/download /tmp/releases/download/v0.2.1 /tmp/releas
 usign -G -p /tmp/test.pub -s /tmp/test.key
 cp /baseline/*.apk /tmp/releases/download/v0.2.0/
 cp /candidate/*.apk /tmp/releases/download/v0.2.1/
-for row in 'v0.2.0 0.2.0-r1' 'v0.2.1 0.2.1-r1'; do
+for row in 'v0.2.0 0.2.0-r1' 'v0.2.1 0.2.1-r2'; do
 	set -- $row
 	sh /repo/scripts/sign-install-manifest.sh "/tmp/releases/download/$1" "$2" "$target" "$arch" family-control /tmp/test.key
 done
@@ -60,7 +60,7 @@ cp "$manifest" /tmp/original-manifest
 printf '\n' >> "$manifest"
 reject install install
 mv /tmp/original-manifest "$manifest"
-asset=/tmp/releases/latest/download/luci-app-family-control-0.2.1-r1.apk
+asset=/tmp/releases/latest/download/luci-app-family-control-0.2.1-r2.apk
 mv "$asset" "$asset.save"
 reject install install
 printf 'broken' > "$asset"
@@ -86,8 +86,8 @@ apklist luci-app-family-control 0.2.0-r1
 family-control enroll 02:00:00:00:00:31 'Installer fixture'
 rm -rf /etc/family-control-installer/0.2.0-r1
 install update
-apklist luci-app-family-control 0.2.1-r1
-apklist luci-i18n-family-control-ru 0.2.1-r1
+apklist luci-app-family-control 0.2.1-r2
+apklist luci-i18n-family-control-ru 0.2.1-r2
 install install
 test "$(uci get family_control.d_020000000031.alias)" = 'Installer fixture'
 install rollback
