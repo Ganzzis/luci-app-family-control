@@ -1,0 +1,54 @@
+name: Stage verified v0.2.1 release assets
+on:
+  push:
+    branches: [ops/v0.2.1-release-upload]
+    paths: [.github/workflows/v021-release-upload.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16430684221
+          merge-multiple: true
+          path: ${{ runner.temp }}/signed
+          github-token: ${{ github.token }}
+          run-id: 48601071656
+      - name: Validate release, tag and signed bundle
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = Ganzzis/luci-app-family-control
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/v0.2.1" --jq .object.sha)" = 1956ac73c7e13225f3d39c428fd48669f71d16a6
+          test "$(gh api "repos/$GH_REPO/git/tags/1956ac73c7e13225f3d39c428fd48669f71d16a6" --jq .object.sha)" = 39f0a023daa749301ab113268a5ca0d62f51e102
+          gh api "repos/$GH_REPO/releases/477028750" |
+            jq -e '.draft and .tag_name == "v0.2.1" and (.assets | length) == 0'
+          cd "$RUNNER_TEMP/signed"
+          test "$(find . -maxdepth 1 -type f | wc -l)" = 12
+          sha256sum -c <<'CHECKSUMS'
+          fcc76fc1075f157285fec8f4ca90f72a5a1ab0a9cdb8d3be80ec3a8c2bb1f3b7  INSTALLER.sha256
+          b6dd6cd59ae028df25e1ef6ded1ee75ce638b0bfd9660ef54a18605d250df266  SHA256SUMS
+          473492af18815eca8f36b173602b8b0ef4393bd90a50b66506bc39b66b28f6e6  family-control-0.2.0-r1.manifest
+          64a755036baac9b1a005e0651f5015c9223a3971975eb4349f83a4669c4c9337  family-control-0.2.0-r1.manifest.sig
+          801224095c8b13a9157f5c3ce42eea19436aa810b7840edbb81c63fd2f3a20fc  family-control.manifest
+          f0cddbab4b4de250d5d0ef38a4df4f782c2e3f20cdee1a04db8dd99161ad77be  family-control.manifest.sig
+          c4a798a9737e8bd5020cccd2cb2e29ca2adba9be179c7c7183dbb59ee46d08b6  install.sh
+          bf228f4710ca038f837c4afe7358db7dff42d4e73cf21d7fd83a07a44d3fa4bb  luci-app-family-control-0.2.0-r1.apk
+          e5e0dfb2029e7509e21fd597267dd897e5ebe779d38298f315a353a03dc9d14d  luci-app-family-control-0.2.1-r1.apk
+          6547b5f3a3c7940cbb1f23d7737fc173b42afebebd831e35a3d195ead98c7c93  luci-i18n-family-control-ru-0.2.0-r1.apk
+          2add6f63db5da8aa011353fbdd238cd1aaf81e44ddbac373b7e1261eb74d61ea  luci-i18n-family-control-ru-0.2.1-r1.apk
+          73577a7820aecde0d3b2f99053929776d5f815120987d3fa18ee404f37c37181  release.pub
+          CHECKSUMS
+      - name: Attach and download-check verified bytes
+        run: |
+          set -euo pipefail
+          gh release upload v0.2.1 "$RUNNER_TEMP/signed/"*
+          gh release download v0.2.1 -p '*' -D "$RUNNER_TEMP/downloaded"
+          diff -qr "$RUNNER_TEMP/signed" "$RUNNER_TEMP/downloaded"
+          gh api "repos/$GH_REPO/releases/477028750" |
+            jq -e '.draft and .tag_name == "v0.2.1" and (.assets | length) == 12 and all(.assets[]; .state == "uploaded")'
