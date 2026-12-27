@@ -226,3 +226,16 @@
 .fc-icon-tablet { --fc-icon: url("tablet.svg"); }
 .fc-icon-tv { --fc-icon: url("tv.svg"); }
 .fc-icon-unlock { --fc-icon: url("unlock.svg"); }
+
+.fc-tabs { display:flex; gap:4px; background:var(--fc-soft); border-radius:14px; padding:4px; margin-top:20px; width:fit-content; max-width:100%; }
+.fc-tabs .fc-button { border:0; background:transparent; min-height:44px; }
+.fc-tabs .fc-button[aria-pressed=true] { color:var(--fc-blue-text); background:var(--fc-surface); box-shadow:0 1px 4px #0001; }
+.fc-tg { margin-top:18px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:16px; }
+.fc-tg-stack { display:grid; align-content:start; gap:14px; min-width:0; overflow-wrap:anywhere; }
+.fc-tg > div { background:var(--fc-surface); border:1px solid var(--fc-border); border-radius:16px; padding:18px; }
+.fc-tg p { color:var(--fc-muted); }
+.fc-tg strong { color:var(--fc-blue-text); }
+.fc-tg .fc-input { width:100%; min-width:0; font-size:16px; }
+.fc-tg .fc-button { min-height:44px; height:auto; white-space:normal; }
+.fc-tg label { color:var(--fc-text); display:flex; align-items:center; gap:8px; min-height:44px; }
+.fc-tg .fc-error { color:var(--fc-red-text); }

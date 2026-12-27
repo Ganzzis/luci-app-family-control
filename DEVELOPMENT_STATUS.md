@@ -1,5 +1,9 @@
 ## v0.3.0 • dev/v0.3.0-telegram
 
+Added bilingual LuCI Telegram settings and screenshot matrix. tests/check.sh passed. First branch CI test job passed including TPROXY. SDK and browsers pending. Next run offline Telegram fixtures on OpenWrt, verify package lifecycle and update documentation.
+
+## v0.3.0 • dev/v0.3.0-telegram
+
 v0.2.1 is public. Optional procd worker and serialized broker use the existing CLI. Static checks and OpenWrt 25.12.6 offline rpcd smoke passed (save, mode 0600, network failure). Next check Actions SDK, implement LuCI, mock tests and docs. No physical v0.3 test or release.
 
 ## v0.2.1 release preparation

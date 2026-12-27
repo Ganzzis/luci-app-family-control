@@ -486,6 +486,104 @@ return view.extend({
 		dom.content(this.themeButton, [ icon(chosen === 'dark' ? 'sun' : 'moon') ]);
 	},
 
+	telegram() {
+		const call = (method, params = []) => rpc.declare({ object: 'family-telegram', method, params, reject: true });
+		const info = call('info'), save = call('save', ['token', 'enabled']);
+		const input = (type, placeholder) => E('input', { class: 'fc-input', type, placeholder,
+			'aria-label': placeholder, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
+		const token = input('password', _('BotFather token'));
+		const pin = input('text', _('Confirmation code'));
+		const enabled = E('input', { type: 'checkbox' });
+		const status = E('strong', { role: 'status' }), last = E('p'), admins = E('div');
+		const message = E('p', { role: 'alert', class: 'fc-error' });
+		const code = E('strong'), candidate = E('p');
+		const errors = {
+			token: _('Token rejected. Check BotFather.'),
+			conflict: _('Disable the webhook or other bot instance.'),
+			limit: _('Telegram rate limit. Retrying later.'),
+			dns: _('Cannot resolve api.telegram.org.'),
+			tls: _('TLS failed. Check router time and certificates.'),
+			timeout: _('Connection timed out. Check router proxy settings.'),
+			network: _('Telegram is unreachable. Retrying.'),
+			api: _('Telegram API error. Retrying.')
+		};
+		let pending = false, first = true;
+		const run = async (fn) => {
+			if (pending) return;
+			pending = true;
+			try {
+				if (fn) {
+					message.textContent = '';
+					const response = await fn();
+					if (!response.ok) throw new Error();
+					code.textContent = response.code || '';
+					pin.value = '';
+					first = true;
+				}
+				const s = await info();
+				if (!s.ok) throw new Error();
+				if (first) enabled.checked = s.enabled;
+				first = false;
+				status.textContent = !s.enabled ? _('Disabled') : errors[s.error] ||
+					(!s.last ? _('Connecting…') : Date.now()/1000 - s.last > 90 ? _('No recent heartbeat') : '@' + s.name);
+				last.textContent = _('Last contact') + ' · ' + (s.last ? new Date(s.last*1000).toLocaleString() : '—');
+				pair.disabled = !s.enabled || !s.name || !!s.error;
+				confirm.hidden = !s.candidate;
+				if (s.candidate) {
+					code.textContent = '';
+					candidate.textContent = _('Telegram ID') + ' · ' + s.candidate;
+				}
+				cancel.hidden = !s.candidate && !code.textContent;
+				dom.content(admins, s.admins.map(id => E('div', { class: 'fc-section-bar' }, [
+					E('strong', [ id ]), button(_('Revoke'), () => run(() => call('remove', ['id'])(id)))
+				])));
+			} catch {
+				message.textContent = fn ? _('Check the token or pairing code and try again.') :
+					_('Install family-control-telegram and check LuCI permissions.');
+			} finally { pending = false; }
+		};
+		const pair = button(_('Create code'), () => run(call('pair')));
+		const cancel = button(_('Cancel'), () => run(call('cancel')));
+		const confirm = E('div', { class: 'fc-tg-stack', hidden: '' }, [ candidate, pin,
+			button(_('Confirm administrator'), () => run(() => call('confirm', ['code'])(pin.value.trim())), 'primary') ]);
+		const pane = E('section', { class: 'fc-tg', hidden: '' }, [
+			E('div', { class: 'fc-tg-stack' }, [
+				E('h3', [ _('Connection') ]), status, last,
+				E('p', [ _('1. Create a dedicated bot with /newbot in @BotFather. Use HTTPS for LuCI.') ]),
+				E('p', [ _('Telegram receives device names, IP addresses and access status. A new token removes all administrators.') ]),
+				token, E('label', [ enabled, ' ', _('Enable Telegram') ]),
+				button(_('Save and check connection'), () => run(() => {
+					const value = token.value.trim();
+					token.value = '';
+					return save(value, enabled.checked);
+				}), 'primary'), message
+			]),
+			E('div', { class: 'fc-tg-stack' }, [
+				E('h3', [ _('Administrators') ]), admins,
+				E('p', [ _('2. Send the code to your bot in a private chat within 3 minutes.') ]),
+				pair, code,
+				E('p', [ _('3. Check the Telegram ID and enter the reply code here.') ]),
+				confirm, cancel
+			])
+		]);
+		const children = [...this.root.children].filter(el => el.matches('.fc-stats,.fc-issues,.fc-footer,.fc-toast') || el === this.lists);
+		const devices = button(_('Devices'), () => select(false)), telegram = button('Telegram', () => select(true));
+		const select = active => {
+			pane.hidden = !active;
+			devices.setAttribute('aria-pressed', String(!active));
+			telegram.setAttribute('aria-pressed', String(active));
+			for (const el of children) el.hidden = active;
+			if (active) run();
+			else { token.value = pin.value = ''; this.update(null, true); }
+		};
+		devices.setAttribute('aria-pressed', 'true');
+		this.root.querySelector('.fc-header').after(E('nav', { class: 'fc-tabs' }, [ devices, telegram ]), pane);
+		const timer = setInterval(() => {
+			if (!this.root.isConnected) clearInterval(timer);
+			else if (!pane.hidden && !message.textContent) run();
+		}, 5000);
+	},
+
 	render(data) {
 		this.setData(data);
 		this.openDetails = new Set();
@@ -563,7 +661,7 @@ return view.extend({
 					menu.open = false;
 			}
 		} }, [
-			E('link', { rel: 'stylesheet', href: L.resource('family-control/dashboard.css') + '?v=0.2.1' }),
+			E('link', { rel: 'stylesheet', href: L.resource('family-control/dashboard.css') + '?v=0.3.0' }),
 			E('div', { class: 'fc-header' }, [
 				E('div', { class: 'fc-brand' }, [
 					E('span', { class: 'fc-brand-icon' }, [ icon('shield') ]),
@@ -582,6 +680,7 @@ return view.extend({
 		]);
 		this.syncTheme();
 		this.draw();
+		if (this.writable) this.telegram();
 		const updateTheme = () => { if (!this.theme) this.syncTheme(); };
 		const observer = new MutationObserver(updateTheme);
 		observer.observe(document.documentElement, { attributes: true, attributeFilter: [ 'data-darkmode' ] });

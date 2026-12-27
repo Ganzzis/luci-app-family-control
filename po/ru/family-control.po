@@ -254,3 +254,90 @@ msgstr "Бессрочно"
 
 msgid "Waiting for router time"
 msgstr "Ожидание синхронизации"
+
+msgid "BotFather token"
+msgstr "Токен BotFather"
+
+msgid "Confirmation code"
+msgstr "Код подтверждения"
+
+msgid "Token rejected. Check BotFather."
+msgstr "Токен отклонён. Проверьте его в BotFather."
+
+msgid "Disable the webhook or other bot instance."
+msgstr "Отключите вебхук или другую копию бота."
+
+msgid "Telegram rate limit. Retrying later."
+msgstr "Telegram ограничил запросы. Повторим позже."
+
+msgid "Cannot resolve api.telegram.org."
+msgstr "Не удалось определить адрес api.telegram.org."
+
+msgid "TLS failed. Check router time and certificates."
+msgstr "Ошибка TLS. Проверьте часы роутера и сертификаты."
+
+msgid "Connection timed out. Check router proxy settings."
+msgstr "Время ожидания истекло. Проверьте настройки прокси роутера."
+
+msgid "Telegram is unreachable. Retrying."
+msgstr "Telegram недоступен. Повторяем подключение."
+
+msgid "Telegram API error. Retrying."
+msgstr "Ошибка Telegram API. Повторяем запрос."
+
+msgid "Disabled"
+msgstr "Отключено"
+
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgid "No recent heartbeat"
+msgstr "Нет свежих данных от сервиса"
+
+msgid "Last contact"
+msgstr "Последняя связь"
+
+msgid "Telegram ID"
+msgstr "Telegram ID"
+
+msgid "Revoke"
+msgstr "Отозвать"
+
+msgid "Check the token or pairing code and try again."
+msgstr "Проверьте токен или код привязки и повторите попытку."
+
+msgid "Install family-control-telegram and check LuCI permissions."
+msgstr "Установите family-control-telegram и проверьте права LuCI."
+
+msgid "Create code"
+msgstr "Создать код"
+
+msgid "Confirm administrator"
+msgstr "Подтвердить администратора"
+
+msgid "Connection"
+msgstr "Подключение"
+
+msgid "1. Create a dedicated bot with /newbot in @BotFather. Use HTTPS for LuCI."
+msgstr "1. Создайте отдельного бота командой /newbot у @BotFather. Откройте LuCI по HTTPS."
+
+msgid "Telegram receives device names, IP addresses and access status. A new token removes all administrators."
+msgstr "Telegram получит имена, IP-адреса устройств и состояние доступа. Замена токена удалит всех администраторов."
+
+msgid "Enable Telegram"
+msgstr "Включить Telegram"
+
+msgid "Save and check connection"
+msgstr "Сохранить и проверить связь"
+
+msgid "Administrators"
+msgstr "Администраторы"
+
+msgid "2. Send the code to your bot in a private chat within 3 minutes."
+msgstr "2. Отправьте код боту в личном чате в течение 3 минут."
+
+msgid "3. Check the Telegram ID and enter the reply code here."
+msgstr "3. Проверьте Telegram ID и введите здесь код из ответа бота."
+
+msgid "Devices"
+msgstr "Устройства"
