@@ -12,7 +12,7 @@ sed -e 's@https://git.openwrt.org/openwrt/openwrt.git@https://github.com/openwrt
 	-e 's@https://git.openwrt.org/project/luci.git@https://github.com/openwrt/luci.git@' \
 	-e 's@https://git.openwrt.org/feed/@https://github.com/openwrt/@' feeds.conf.default > feeds.conf
 ./scripts/feeds update base packages luci
-./scripts/feeds install -p base firewall4 flock ip-tiny jshn
+./scripts/feeds install -p base firewall4 flock ip-tiny jshn curl ca-bundle ucode
 ./scripts/feeds install -p luci luci-base
 ln -sfn -- "$repo" package/luci-app-family-control
 cat > .config <<'CONFIG'
@@ -20,6 +20,7 @@ cat > .config <<'CONFIG'
 # CONFIG_ALL_NONSHARED is not set
 # CONFIG_ALL_KMODS is not set
 CONFIG_PACKAGE_luci-app-family-control=m
+CONFIG_PACKAGE_family-control-telegram=m
 CONFIG_LUCI_LANG_ru=y
 CONFIG
 make defconfig
@@ -27,7 +28,7 @@ make defconfig
 # package. The APK keeps its runtime dependencies for the target package manager.
 make -j"${JOBS:-2}" NO_DEPS=1 package/feeds/luci/luci-base/host/compile
 make -j"${JOBS:-2}" NO_DEPS=1 package/luci-app-family-control/compile
-for package in luci-app-family-control luci-i18n-family-control-ru; do
+for package in luci-app-family-control luci-i18n-family-control-ru family-control-telegram; do
 	mapfile -t matches < <(find bin -type f -name "$package-*.apk")
 	if [[ ${#matches[@]} -ne 1 ]]; then
 		printf 'Expected one APK for %s, found %s\n' "$package" "${#matches[@]}" >&2

@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=0.2.1
-PKG_RELEASE:=2
+PKG_VERSION:=0.3.0
+PKG_RELEASE:=1
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
@@ -48,3 +48,38 @@ endef
 $(eval $(call BuildPackage,luci-i18n-family-control-ru))
 
 # call BuildPackage - OpenWrt buildroot signature
+
+define Package/family-control-telegram
+  SECTION:=net
+  CATEGORY:=Network
+  TITLE:=Optional Telegram control for Family Control
+  DEPENDS:=+luci-app-family-control +curl +ca-bundle +ucode +ucode-mod-fs +ucode-mod-ubus
+  PKGARCH:=all
+  USERID:=fctg:fctg
+endef
+
+define Package/family-control-telegram/install
+	$(CP) ./telegram/* $(1)/
+	$(INSTALL_DIR) $(1)/usr/share/licenses/family-control-telegram
+	$(INSTALL_DATA) ./LICENSE $(1)/usr/share/licenses/family-control-telegram/LICENSE
+endef
+
+define Package/family-control-telegram/postinst
+#!/bin/sh
+[ -n "$$IPKG_INSTROOT" ] && exit 0
+mkdir -p /etc/family-telegram
+chmod 0711 /etc/family-telegram
+killall -HUP ubusd 2>/dev/null || true
+/etc/init.d/rpcd reload || true
+endef
+
+define Package/family-control-telegram/postrm
+#!/bin/sh
+[ -n "$$IPKG_INSTROOT" ] && exit 0
+if [ "$$PKG_UPGRADE" != 1 ]; then
+	rm -f /etc/family-telegram/key /etc/family-telegram/config /var/run/fctg/state
+fi
+killall -HUP ubusd 2>/dev/null || true
+/etc/init.d/rpcd reload || true
+endef
+$(eval $(call BuildPackage,family-control-telegram))

@@ -45,3 +45,11 @@ The package writes no firewall UCI configuration. Package scripts use OpenWrt's 
 - [firewall4 ruleset template](https://github.com/openwrt/firewall4/blob/master/root/usr/share/firewall4/templates/ruleset.uc)
 - [OpenWrt APK package lifecycle](https://github.com/openwrt/openwrt/blob/v25.12.6/include/package-pack.mk)
 - [LuCI package and translation conventions](https://github.com/openwrt/luci/blob/openwrt-25.12/luci.mk)
+
+## Optional Telegram integration in v0.3.0
+
+The add-on registers a separate rpcd object. Only the local LuCI write ACL can configure it. The procd worker runs as fctg, with a native ubus ACL restricted to the worker method on that object. The service uses stock ucode and curl. HTTPS long polling has no listener. The credential is a mode 0600 file readable by fctg under a root-owned directory. The worker passes curl its URL on stdin, disables curlrc and redirects, and stages bounded JSON in a private RAM directory. Diagnostic responses use fixed categories. The worker is trusted to relay Telegram identities, so compromise of this account could exercise the allowed controls. It has no grant to enroll devices, change administrator configuration or submit shell commands.
+
+The root broker serializes pairing, revocation, replay checks and mutations. It validates private chat and user IDs, scopes each keyboard to one admin and a random session, and consumes the keyboard before dispatch. It invokes only the existing CLI with fixed verbs and checked arguments. LuCI and the broker share the CLI flock and UCI transaction. Concurrent writes are serialized, with the last successful command winning. A stale snapshot prompts a new choice. The broker reads status again after writes. No change to fw4, nftables, proxy, DNS, NTP or timers is required.
+
+Only configuration changes and the existing device policy use persistent storage. The update cursor, pairing challenge and current keyboards live in RAM. At startup and after transport errors the worker discards queued updates with a negative offset, invalidates old keyboards and never retries a mutation automatically. This deliberately sacrifices queued commands for safety. Telegram receives aliases and IPs only for managed devices. See the [operator guide](docs/TELEGRAM_BOT.md) and [Bot API](https://core.telegram.org/bots/api#getupdates).

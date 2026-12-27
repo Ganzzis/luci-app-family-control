@@ -39,3 +39,12 @@ For emergency recovery on the test router, run `family-control unblock-all` in t
 4. Restore access and confirm fresh traffic returns. Repeat with a short timed block and close LuCI. Test expiry, reload and a router reboot with clock synchronization. Try removing a blocked test device and confirm it regains access while another selected client remains blocked.
 5. Exercise emergency recovery from the second administration device. Verify existing proxy and firewall settings after package removal, and use the [rollback instructions](INSTALLATION.md#roll-back-to-v020) if needed. Record outcomes without private device identifiers or addresses.
 6. On iPhone Safari, test theme switching, menu controls, long names, the inline duration panel and the numeric keyboard. The automated WebKit result is a separate lab result.
+
+## v0.3.0 on AX6S
+
+Use [the Telegram test guide](TELEGRAM_BOT.md) and a dedicated private bot. Keep tokens, messages, pairing codes and device data out of reports.
+
+1. Back up the v0.2.1 UCI file. Upgrade without the bot, verify local control and enrollments, then install the add-on. Confirm no polling until enabled. Verify the fctg process identity and the absence of the credential from process arguments and logs locally.
+2. Exercise a rejected token, a correct token, a group, an unpaired private account, an expired code and two valid administrators. Revoke one while its menu is open. Verify no information or control from the revoked menu.
+3. For each duration, permanent block, early cancellation and confirmed emergency recovery, check LuCI after refresh and Telegram via /status. Exercise IPv4 and IPv6 with the existing TPROXY setup. Reboot during a timer and check access after time sync.
+4. Interrupt router connectivity while leaving LAN control available. Queue a callback, reconnect and verify it was discarded. Confirm polling resumes. Disable Telegram and reboot. Remove the add-on and confirm local settings and rules survive. Verify rollback to the signed pair.

@@ -1,3 +1,16 @@
+## v0.3.0 • Telegram test build
+
+[Draft PR #6](https://github.com/Ganzzis/luci-app-family-control/pull/6) targets main from dev/v0.3.0-telegram. The published v0.2.1 remains stable. No installer, signed release, core CLI, UCI schema or firewall changes.
+
+[CI 52181494175](https://github.com/Ganzzis/luci-app-family-control/actions/runs/52181494175) passed test, sdk and ui for f3df6c582ac592212d61ed1318374b72e7cef4a9. The 25.12.6 mediatek/mt7622 SDK produced three 0.3.0-r1 APKs. Use the exact test build below, with the [operator guide](docs/TELEGRAM_BOT.md).
+
+- [APK archive and SHA256SUMS](https://github.com/Ganzzis/luci-app-family-control/actions/runs/52181494175/artifacts/18004887271). GitHub archive SHA-256 `1b6bce5b116d28c62ff3fc3de6453e8eb0b726e04bce14c09a8306988e3caa77`. Test files have no production signature.
+- [LuCI screenshots](https://github.com/Ganzzis/luci-app-family-control/actions/runs/52181494175/artifacts/18004927465). Chromium and WebKit exercised light and dark themes at 320, 360, 390, 430, 768 and 1440 px. The WebKit captures show setup without credentials.
+- OpenWrt 25.12.6 userspace passed broker, authorization, pairing, replay, stale controls, preset/custom timers, local RPC synchronization, mocked transport failures, rate limits, revocation, restart, upgrade from the v0.2.0 fixture and separate add-on removal. CI also passed IPv4/IPv6, transparent proxy, firewall, installer and bootstrap regressions.
+- A separate offline run used a mock procd ubus service and curl responses. The fctg account could call worker but could not read info. Pairing, list display and editing the original message ID passed. The broker serializes changes through the existing CLI. Restart discards pending updates and keyboards. Refresh the dashboard or use /status to read changes from another client.
+
+Hardware and real Telegram remain unverified for this version. The owner's v0.2.1 AX6S results on 25.12.5 and 25.12.6 apply only to that release. Direct upgrade from the signed v0.2.1 pair, real procd reboot, iPhone Safari, network loss with Forkop active and downgrade to v0.2.1 are on the [hardware checklist](docs/TEST_PLAN.md#v030-on-ax6s).
+
 ## v0.2.1 release preparation
 
 The public-distribution hardening PR pins all Actions in its workflows by full commit SHA, removes persisted checkout credentials and documents the GitHub-side retirement of the one-off write-enabled upload workflow. The OpenWrt 25.12.6 SDK built the next revision `0.2.1-r2`, and extraction in OpenWrt 25.12.5 verified the exact MIT license inside each APK. The bootstrap verifier tests use disposable keys and check rejection of a wrong key, altered record, changed license and mismatched embedded key. License attachment, independent key and digest distribution, and confirmation of private reporting remain owner steps. [Publication checklist](docs/PUBLICATION_CHECKLIST.md#v021-owner-checklist)

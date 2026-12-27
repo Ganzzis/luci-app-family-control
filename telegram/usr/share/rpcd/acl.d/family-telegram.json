@@ -1,0 +1,6 @@
+{
+ "family-telegram": {
+  "description": "Configure Telegram for Family Control",
+  "write": { "ubus": { "family-telegram": ["info","save","pair","confirm","cancel","remove"] } }
+ }
+}

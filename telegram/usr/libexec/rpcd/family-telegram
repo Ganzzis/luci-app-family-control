@@ -1,0 +1,10 @@
+#!/bin/sh
+umask 077
+case "$1" in
+ list) echo '{"info":{},"save":{"token":"String","enabled":false},"pair":{},"confirm":{"code":"String"},"cancel":{},"remove":{"id":"String"},"worker":{"data":"String"}}' ;;
+ call)
+    mkdir -p /var/run/fctg || exit 1
+    exec 9>/var/run/fctg/lock
+    flock -x 9 || exit 1
+    exec ucode /usr/share/fctg/broker.uc "$2" 2>/dev/null ;;
+esac

@@ -1,4 +1,25 @@
-# Current release checkpoint
+## v0.3.0 • Telegram test build
+
+[Draft PR #6](https://github.com/Ganzzis/luci-app-family-control/pull/6) targets main from dev/v0.3.0-telegram. The published v0.2.1 remains stable. No installer, signed release, core CLI, UCI schema or firewall changes.
+
+[CI 52181494175](https://github.com/Ganzzis/luci-app-family-control/actions/runs/52181494175) passed test, sdk and ui for f3df6c582ac592212d61ed1318374b72e7cef4a9. The 25.12.6 mediatek/mt7622 SDK produced three 0.3.0-r1 APKs. Use the exact test build below, with the [operator guide](docs/TELEGRAM_BOT.md).
+
+- [APK archive and SHA256SUMS](https://github.com/Ganzzis/luci-app-family-control/actions/runs/52181494175/artifacts/18004887271). GitHub archive SHA-256 `1b6bce5b116d28c62ff3fc3de6453e8eb0b726e04bce14c09a8306988e3caa77`. Test files have no production signature.
+- [LuCI screenshots](https://github.com/Ganzzis/luci-app-family-control/actions/runs/52181494175/artifacts/18004927465). Chromium and WebKit exercised light and dark themes at 320, 360, 390, 430, 768 and 1440 px. The WebKit captures show setup without credentials.
+- OpenWrt 25.12.6 userspace passed broker, authorization, pairing, replay, stale controls, preset/custom timers, local RPC synchronization, mocked transport failures, rate limits, revocation, restart, upgrade from the v0.2.0 fixture and separate add-on removal. CI also passed IPv4/IPv6, transparent proxy, firewall, installer and bootstrap regressions.
+- A separate offline run used a mock procd ubus service and curl responses. The fctg account could call worker but could not read info. Pairing, list display and editing the original message ID passed. The broker serializes changes through the existing CLI. Restart discards pending updates and keyboards. Refresh the dashboard or use /status to read changes from another client.
+
+Hardware and real Telegram remain unverified for this version. The owner's v0.2.1 AX6S results on 25.12.5 and 25.12.6 apply only to that release. Direct upgrade from the signed v0.2.1 pair, real procd reboot, iPhone Safari, network loss with Forkop active and downgrade to v0.2.1 are on the [hardware checklist](docs/TEST_PLAN.md#v030-on-ax6s).
+
+### Resume
+
+1. Read this section, DEVELOPMENT_STATUS.md and git log -5 --oneline. Fetch origin and check out dev/v0.3.0-telegram. Check gh pr checks 6 and compare git diff f3df6c5..HEAD. This checkpoint changes only documentation.
+2. Start with the linked APKs and guide. If the artifact expired, run the Family Control CI workflow on this branch, verify all jobs and record the replacement artifact digest. Do not mix package archives or use the v0.2.1 installer for the candidate.
+3. Collect the owner's redacted hardware results. No code changes are pending locally. Keep the PR in draft until review. Do not merge or publish without explicit approval after hardware testing.
+
+The sections below are historical. The repository and v0.2.1 are already public.
+
+# Archived v0.2.1 checkpoint
 
 Tag `v0.2.1` and its 12 existing release attachments are preserved. The repository is private. Post-audit changes are in [draft PR #4](https://github.com/Ganzzis/luci-app-family-control/pull/4) from `security/v0.2.1-publication`. GitHub reports the dedicated upload workflow as `disabled_manually`. The next package revision, `0.2.1-r2`, is for CI and carries the complete MIT notice in both APKs. The original signed APKs are still `0.2.1-r1`. Resume from the [owner checklist](docs/PUBLICATION_CHECKLIST.md#v021-owner-checklist), the current draft checks and the latest commits. The bootstrap record is prepared for offline signing, and private vulnerability reporting is awaiting owner confirmation.
 

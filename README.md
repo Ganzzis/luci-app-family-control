@@ -1,6 +1,8 @@
 # OpenWrt Family Control
 
 [Русский](README.ru.md)
+[Optional Telegram control in v0.3.0 and rollback](docs/TELEGRAM_BOT.md#english-quick-start)
+
 
 Family Control is a local LuCI app for managing when household devices can reach the internet. It discovers devices from network observations and DHCP leases, and applies timed or indefinite blocks by MAC address. The dashboard groups managed and discovered devices and supports English and Russian.
 

@@ -9,17 +9,17 @@ trap 'kill "$bus" 2>/dev/null || true' EXIT
 sleep 1
 target=$(sed -n "s/^DISTRIB_TARGET='\([^']*\)'$/\1/p" /etc/openwrt_release)
 arch=$(apk --print-arch)
-mkdir -p /tmp/releases/latest/download /tmp/releases/download/v0.2.1 /tmp/releases/download/v0.2.0
+mkdir -p /tmp/releases/latest/download /tmp/releases/download/v0.3.0 /tmp/releases/download/v0.2.0
 usign -G -p /tmp/test.pub -s /tmp/test.key
 cp /baseline/*.apk /tmp/releases/download/v0.2.0/
-cp /candidate/*.apk /tmp/releases/download/v0.2.1/
-for row in 'v0.2.0 0.2.0-r1' 'v0.2.1 0.2.1-r2'; do
+cp /candidate/luci-*.apk /tmp/releases/download/v0.3.0/
+for row in 'v0.2.0 0.2.0-r1' 'v0.3.0 0.3.0-r1'; do
 	set -- $row
 	sh /repo/scripts/sign-install-manifest.sh "/tmp/releases/download/$1" "$2" "$target" "$arch" family-control /tmp/test.key
 done
-cp /baseline/*.apk /tmp/releases/download/v0.2.1/
-sh /repo/scripts/sign-install-manifest.sh /tmp/releases/download/v0.2.1 0.2.0-r1 "$target" "$arch" family-control-0.2.0-r1 /tmp/test.key
-cp /tmp/releases/download/v0.2.1/* /tmp/releases/latest/download/
+cp /baseline/*.apk /tmp/releases/download/v0.3.0/
+sh /repo/scripts/sign-install-manifest.sh /tmp/releases/download/v0.3.0 0.2.0-r1 "$target" "$arch" family-control-0.2.0-r1 /tmp/test.key
+cp /tmp/releases/download/v0.3.0/* /tmp/releases/latest/download/
 real_apk=$(command -v apk)
 printf '%s\n' '#!/bin/sh' 'case "${1:-}" in' \
 	'--print-arch) if [ -n "${BAD_ARCH:-}" ]; then printf "%s\n" mips; exit 0; fi ;;' \
@@ -60,7 +60,7 @@ cp "$manifest" /tmp/original-manifest
 printf '\n' >> "$manifest"
 reject install install
 mv /tmp/original-manifest "$manifest"
-asset=/tmp/releases/latest/download/luci-app-family-control-0.2.1-r2.apk
+asset=/tmp/releases/latest/download/luci-app-family-control-0.3.0-r1.apk
 mv "$asset" "$asset.save"
 reject install install
 printf 'broken' > "$asset"
@@ -86,8 +86,8 @@ apklist luci-app-family-control 0.2.0-r1
 family-control enroll 02:00:00:00:00:31 'Installer fixture'
 rm -rf /etc/family-control-installer/0.2.0-r1
 install update
-apklist luci-app-family-control 0.2.1-r2
-apklist luci-i18n-family-control-ru 0.2.1-r2
+apklist luci-app-family-control 0.3.0-r1
+apklist luci-i18n-family-control-ru 0.3.0-r1
 install install
 test "$(uci get family_control.d_020000000031.alias)" = 'Installer fixture'
 install rollback

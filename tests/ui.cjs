@@ -49,7 +49,7 @@ async function matrix(page, engine) {
 	const panel = page.locator('.fc-dashboard');
 	await panel.getByRole('heading', { name: 'Мои устройства' }).waitFor();
 	await panel.getByRole('heading', { name: 'Family Control', exact: true }).waitFor();
-	await panel.getByText('Family Control 0.2.1-r2', { exact: true }).waitFor();
+	await panel.getByText('Family Control 0.3.0-r1', { exact: true }).waitFor();
 	for (const width of viewports) {
 		await page.setViewportSize({ width, height: 900 });
 		for (const theme of [ 'light', 'dark' ]) {
@@ -71,6 +71,14 @@ async function matrix(page, engine) {
 			assert.equal(surface, theme === 'dark' ? 'rgb(34, 35, 39)' : 'rgb(255, 255, 255)');
 			if (output && engine === 'webkit')
 				await page.screenshot({ path: join(output, `luci-${width}-${theme}.png`), fullPage: true });
+			await panel.locator('.fc-tabs button').last().click();
+			await panel.locator('.fc-tg').getByText('Отключено').waitFor();
+			assert.equal(await panel.locator('.fc-tg input[type=password]').count(), 1);
+			assert.ok((await dimensions(page)).documentOverflow <= 0);
+			if (output && engine === 'webkit')
+				await page.screenshot({ path: join(output, `telegram-${width}-${theme}.png`), fullPage: true });
+			await panel.locator('.fc-tabs button').first().click();
+			await page.waitForSelector('.fc-dashboard:not([aria-busy=true])');
 		}
 	}
 	console.log(`${engine} LuCI: 320, 360, 390, 430, 768, 1440 px, light and dark`);
