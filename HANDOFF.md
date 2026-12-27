@@ -1,4 +1,8 @@
-# Current release checkpoint
+## v0.3.0 • dev/v0.3.0-telegram
+
+v0.2.1 is public. Optional procd worker and serialized broker use the existing CLI. Static checks and OpenWrt 25.12.6 offline rpcd smoke passed (save, mode 0600, network failure). Next check Actions SDK, implement LuCI, mock tests and docs. No physical v0.3 test or release.
+
+# Archived v0.2.1 checkpoint
 
 Tag `v0.2.1` and its 12 existing release attachments are preserved. The repository is private. Post-audit changes are in [draft PR #4](https://github.com/Ganzzis/luci-app-family-control/pull/4) from `security/v0.2.1-publication`. GitHub reports the dedicated upload workflow as `disabled_manually`. The next package revision, `0.2.1-r2`, is for CI and carries the complete MIT notice in both APKs. The original signed APKs are still `0.2.1-r1`. Resume from the [owner checklist](docs/PUBLICATION_CHECKLIST.md#v021-owner-checklist), the current draft checks and the latest commits. The bootstrap record is prepared for offline signing, and private vulnerability reporting is awaiting owner confirmation.
 

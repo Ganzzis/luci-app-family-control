@@ -2,7 +2,7 @@ name: Family Control CI
 on:
   pull_request:
   push:
-    branches: [dev/mvp-foundation, dev/v0.2.0, dev/v0.2.1]
+    branches: [dev/mvp-foundation, dev/v0.2.0, dev/v0.2.1, dev/v0.3.0-telegram]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,3 +1,7 @@
+## v0.3.0 • dev/v0.3.0-telegram
+
+v0.2.1 is public. Optional procd worker and serialized broker use the existing CLI. Static checks and OpenWrt 25.12.6 offline rpcd smoke passed (save, mode 0600, network failure). Next check Actions SDK, implement LuCI, mock tests and docs. No physical v0.3 test or release.
+
 ## v0.2.1 release preparation
 
 The public-distribution hardening PR pins all Actions in its workflows by full commit SHA, removes persisted checkout credentials and documents the GitHub-side retirement of the one-off write-enabled upload workflow. The OpenWrt 25.12.6 SDK built the next revision `0.2.1-r2`, and extraction in OpenWrt 25.12.5 verified the exact MIT license inside each APK. The bootstrap verifier tests use disposable keys and check rejection of a wrong key, altered record, changed license and mismatched embedded key. License attachment, independent key and digest distribution, and confirmation of private reporting remain owner steps. [Publication checklist](docs/PUBLICATION_CHECKLIST.md#v021-owner-checklist)
