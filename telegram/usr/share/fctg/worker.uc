@@ -1,6 +1,7 @@
 // Runs as fctg. No token in argv, environment, ubus, error messages or URLs on disk.
 const fs = require('fs'), bus = require('ubus').connect(null, 12000);
 const key = json(fs.readfile('/etc/family-telegram/key'));
+if (type(key.token) != "string" || !match(key.token, /^[0-9]{5,16}:[a-zA-Z0-9_-]{30,64}$/)) exit(1);
 let session, offset, identity, retry = 2, paused = 0;
 function broker(data) {
 	data.generation = key.generation;
@@ -10,11 +11,11 @@ function broker(data) {
 	return result;
 }
 function api(method, payload) {
-	let dir = fs.mkdtemp('/tmp/fctg.XXXXXX');
-	if (!dir || !match(dir, /^\/tmp\/fctg\.[A-Za-z0-9]+$/)) exit(1);
+	let dir = fs.mkdtemp('/var/run/fctg-http/request.XXXXXX');
+	if (!dir || !match(dir, /^\/var\/run\/fctg-http\/request\.[A-Za-z0-9]+$/)) exit(1);
 	let body = dir + '/body', out = dir + '/response';
 	let data = sprintf('%J', payload);
-	if (fs.writefile(body, data, 0600) != length(data)) exit(1);
+	if (fs.writefile(body, data) != length(data)) exit(1);
 	let curl = fs.popen("curl -q -s --proto '=https' --connect-timeout 8 --max-time " +
 		(method == 'getUpdates' ? 42 : 12) + " --max-filesize 262144 -H 'Content-Type: application/json' --data-binary @" +
 		body + ' -o ' + out + ' --config - 2>/dev/null', 'w');

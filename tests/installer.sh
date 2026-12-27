@@ -9,17 +9,17 @@ trap 'kill "$bus" 2>/dev/null || true' EXIT
 sleep 1
 target=$(sed -n "s/^DISTRIB_TARGET='\([^']*\)'$/\1/p" /etc/openwrt_release)
 arch=$(apk --print-arch)
-mkdir -p /tmp/releases/latest/download /tmp/releases/download/v0.2.1 /tmp/releases/download/v0.2.0
+mkdir -p /tmp/releases/latest/download /tmp/releases/download/v0.3.0 /tmp/releases/download/v0.2.0
 usign -G -p /tmp/test.pub -s /tmp/test.key
 cp /baseline/*.apk /tmp/releases/download/v0.2.0/
-cp /candidate/luci-*.apk /tmp/releases/download/v0.2.1/
-for row in 'v0.2.0 0.2.0-r1' 'v0.2.1 0.3.0-r1'; do
+cp /candidate/luci-*.apk /tmp/releases/download/v0.3.0/
+for row in 'v0.2.0 0.2.0-r1' 'v0.3.0 0.3.0-r1'; do
 	set -- $row
 	sh /repo/scripts/sign-install-manifest.sh "/tmp/releases/download/$1" "$2" "$target" "$arch" family-control /tmp/test.key
 done
-cp /baseline/*.apk /tmp/releases/download/v0.2.1/
-sh /repo/scripts/sign-install-manifest.sh /tmp/releases/download/v0.2.1 0.2.0-r1 "$target" "$arch" family-control-0.2.0-r1 /tmp/test.key
-cp /tmp/releases/download/v0.2.1/* /tmp/releases/latest/download/
+cp /baseline/*.apk /tmp/releases/download/v0.3.0/
+sh /repo/scripts/sign-install-manifest.sh /tmp/releases/download/v0.3.0 0.2.0-r1 "$target" "$arch" family-control-0.2.0-r1 /tmp/test.key
+cp /tmp/releases/download/v0.3.0/* /tmp/releases/latest/download/
 real_apk=$(command -v apk)
 printf '%s\n' '#!/bin/sh' 'case "${1:-}" in' \
 	'--print-arch) if [ -n "${BAD_ARCH:-}" ]; then printf "%s\n" mips; exit 0; fi ;;' \

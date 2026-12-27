@@ -7,7 +7,7 @@ function read(path, fallback) {
 function write(path, obj, key) {
 	let buf = sprintf('%J', obj), tmp = path + '.new';
 	fs.unlink(tmp);
-	if (fs.writefile(tmp, buf, 0600) != length(buf) ||
+	if (fs.writefile(tmp, buf) != length(buf) ||
 	    (key && !fs.chown(tmp, 'fctg', 'fctg')) || !fs.rename(tmp, path))
 		die('storage');
 }

@@ -23,7 +23,6 @@ start_rpcd() {
 	return 1
 }
 start_rpcd
-
 # The isolated fixture has simple, explicit device-based firewall zones.
 ip link add fcwan type veth peer name fcupstream
 ip link add fclan type veth peer name fcclient
@@ -104,6 +103,17 @@ if [ -n "${FAMILY_CONTROL_UPGRADE_DIR:-}" ]; then
 	kill "$daemon"
 	wait "$daemon" || true
 	start_rpcd
+	cmp /repo/LICENSE /usr/share/licenses/family-control-telegram/LICENSE
+	grep -q "^fctg:" /etc/passwd
+	# No procd in this container. Exercise the installed broker, worker and CLI.
+	cp /etc/init.d/family-telegram /tmp/init-tg
+	printf "#!/bin/sh\nexit 0\n" >/etc/init.d/family-telegram
+	ucode /repo/tests/telegram.uc real
+	sh /repo/tests/telegram-network.sh
+	cp /tmp/init-tg /etc/init.d/family-telegram
+	apk del family-control-telegram
+	test ! -f /etc/family-telegram/key
+	test -x /usr/sbin/family-control
 fi
 device_blocked true
 nft list table inet family_control >/dev/null

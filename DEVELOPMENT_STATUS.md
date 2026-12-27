@@ -1,5 +1,9 @@
 ## v0.3.0 • dev/v0.3.0-telegram
 
+OpenWrt 25.12.6 offline mock passed broker and polling tests. Unprivileged ubus ACL denied info and allowed worker. Earlier SDK built three APKs but removal test still had Telegram installed. CI now removes it first and checks the core, plus runs the bot against the actual CLI. Await CI, finish docs and PR.
+
+## v0.3.0 • dev/v0.3.0-telegram
+
 Added bilingual LuCI Telegram settings and screenshot matrix. tests/check.sh passed. First branch CI test job passed including TPROXY. SDK and browsers pending. Next run offline Telegram fixtures on OpenWrt, verify package lifecycle and update documentation.
 
 ## v0.3.0 • dev/v0.3.0-telegram
