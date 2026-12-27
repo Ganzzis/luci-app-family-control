@@ -45,9 +45,12 @@ function button(label, data) {
 	return { text: label, callback_data: data };
 }
 function snapshot(devices) {
-	return sprintf('%J', map(devices, d => [d.mac, d.alias, d.blocked, d.remaining ? now + d.remaining : 0]));
+	// UCI replaces the file on commit. Avoid comparing a countdown across second boundaries.
+	let file = fs.stat('/etc/config/family_control');
+	return sprintf('%J', [ file?.inode, file?.mtime,
+		map(devices, d => [d.mac, d.alias, d.blocked, !!d.remaining, d.waitingForClock]) ]);
 }
-function menu(id, text, cb) {
+function menu(id, text, cb, messageId) {
 	let old = state.menus[id], action = 'list', index = 0, page = 0, minutes;
 	let notice = '';
 	if (cb != null) {
@@ -80,7 +83,7 @@ function menu(id, text, cb) {
 	let d = devices[index], cmd;
 	if (action == 'all') cmd = 'unblock-all';
 	else if (global.index(['on','off','timer','15','30','60','120'], action) >= 0) {
-		if (!match(d.mac, /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/)) die('mac');
+		if (length(d.mac) != 17 || !match(d.mac, /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/)) die('mac');
 		cmd = action == 'on' || action == 'off'
 			? 'set-blocked ' + d.mac + (action == 'on' ? ' 0' : ' 1')
 			: 'block-for ' + d.mac + ' ' + ((minutes || int(action)) * 60);
@@ -110,7 +113,7 @@ function menu(id, text, cb) {
 	else if (action == 'device' || action == 'custom') {
 		body += d.alias || ('Устройство ' + (index + 1));
 		if (action == 'custom') {
-			m.custom = { index };
+			m.custom = { index, messageId };
 			body += '\nВведите время блокировки в минутах (1–10080).';
 		}
 		else {
@@ -140,7 +143,7 @@ function menu(id, text, cb) {
 	}
 	state.menus[id] = m;
 	persist();
-	return { text: body, reply_markup: { inline_keyboard: rows } };
+	return { message_id: minutes ? old.custom.messageId : null, text: body, reply_markup: { inline_keyboard: rows } };
 }
 function relay(q) {
 	if (!cfg.enabled || cfg.generation !== q.generation) return { stop: true };
@@ -152,7 +155,7 @@ function relay(q) {
 	if (!state.session || q.session !== state.session) return { stop: true };
 	if (q.event == 'link') {
 		state.error = q.error;
-		if (q.error) state.menus = {};
+		if (q.error) { state.menus = {}; delete state.pair; }
 		else state.last = now;
 		if (q.name && match(q.name, /^[A-Za-z0-9_]{1,64}$/)) state.name = q.name;
 		persist();
@@ -160,17 +163,17 @@ function relay(q) {
 	}
 	let u = q.update, cb = u.callback_query, msg = cb ? cb.message : u.message;
 	let uid = (cb || msg)?.from?.id;
-	if (type(uid) != 'int' || uid <= 0 || msg?.chat?.type !== 'private' ||
+	if ((cb || msg)?.from?.is_bot || type(uid) != 'int' || uid <= 0 || msg?.chat?.type !== 'private' ||
 	    uid !== msg.chat.id || type(u.update_id) != 'int' || u.update_id <= (state.seen ?? -1)) return {};
 	state.seen = u.update_id;
 	persist();
 	let id = '' + uid, text = msg.text;
 	if (cb) {
-		if (type(cb.data) != 'string' || type(msg.message_id) != 'int' || cb.inline_message_id) return {};
+		if (type(cb.data) != 'string' || length(cb.data) > 64 || type(msg.message_id) != 'int' || cb.inline_message_id) return {};
 	}
 	else if (type(text) != 'string' || type(msg.date) != 'int' || now-msg.date > 60 || msg.date > now+5) return {};
 	if (index(cfg.admins, id) < 0) return cb ? {} : pairing(id, text) || {};
-	try { return menu(id, text, cb?.data) || {}; }
+	try { return menu(id, text, cb?.data, msg.message_id) || {}; }
 	catch (err) { return { text: 'Не удалось прочитать состояние. Проверьте LuCI и отправьте /menu.' }; }
 }
 function handle(method, p) {
@@ -195,9 +198,9 @@ function handle(method, p) {
 		return { ok: true };
 	case 'info':
 		return { ok: true, enabled: cfg.enabled, admins: cfg.admins, name: state.name,
-			last: state.last, error: state.error, candidate: state.pair?.until > tick ? state.pair.id : null };
+			pairing: state.pair?.until > tick, last: state.last, error: state.error, candidate: state.pair?.until > tick ? state.pair.id : null };
 	case 'pair':
-		if (!cfg.enabled || !state.name || state.error || length(cfg.admins) >= 16) break;
+		if (!cfg.enabled || !state.name || state.error || now - state.last > 90 || length(cfg.admins) >= 16) break;
 		state.pair = { code: nonce(6), until: tick+180, tries: 5 };
 		persist();
 		return { ok: true, code: state.pair.code };

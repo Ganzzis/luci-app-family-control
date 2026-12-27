@@ -43,7 +43,8 @@ function dispatch(u) {
 	if (!reply.text) return;
 	reply.chat_id = msg.chat.id;
 	if (cb) reply.message_id = msg.message_id;
-	api(cb ? 'editMessageText' : 'sendMessage', reply);
+	if (!reply.message_id) delete reply.message_id;
+	api(reply.message_id ? 'editMessageText' : 'sendMessage', reply);
 }
 function poll() {
 	if (!identity) identity = api('getMe', {});

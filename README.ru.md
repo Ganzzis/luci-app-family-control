@@ -1,6 +1,8 @@
 # OpenWrt Family Control
 
 [English](README.md)
+[Тестирование Telegram v0.3.0 и откат](docs/TELEGRAM_BOT.md)
+
 
 В подписанный релиз v0.2.1 входит установщик. Перед запуском сверьте хеш установщика и ключ через доверенный канал, независимый от страницы релиза. При распространении сохраняйте полный текст [лицензии MIT](LICENSE). [Проверка установщика](docs/RELEASE_SIGNING.md#verify-the-v021-bootstrap-independently)
 

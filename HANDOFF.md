@@ -1,5 +1,9 @@
 ## v0.3.0 • dev/v0.3.0-telegram
 
+Draft PR #6. Tests/check.sh, mock OpenWrt 25.12.6 and local Chromium layout smoke (320–1440) passed. SDK lifecycle exposed a timer snapshot race. Compare UCI revision and state rather than a recalculated timestamp. CI now runs via pull_request. Next check SDK/lifecycle, Chromium and WebKit jobs and artifacts. Hardware, real credentials and Forkop still pending. See docs/TELEGRAM_BOT.md for installation and recovery.
+
+## v0.3.0 • dev/v0.3.0-telegram
+
 OpenWrt 25.12.6 offline mock passed broker and polling tests. Unprivileged ubus ACL denied info and allowed worker. Earlier SDK built three APKs but removal test still had Telegram installed. CI now removes it first and checks the core, plus runs the bot against the actual CLI. Await CI, finish docs and PR.
 
 ## v0.3.0 • dev/v0.3.0-telegram

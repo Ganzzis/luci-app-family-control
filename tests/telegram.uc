@@ -65,7 +65,7 @@ for (let i=0;i<4;i++) {
 tap(tap(list,0),3);
 check(send('10081').text && !send('1;id').reply_markup, 'custom validation');
 list = send('27');
-check(index(list.text,'27 мин') >= 0, 'custom');
+check(list.message_id == 1 && index(list.text,'27 мин') >= 0, 'custom');
 let confirm = tap(list,2);
 check(index(confirm.text,'Снять') >= 0, 'confirm all');
 list = tap(confirm,0);

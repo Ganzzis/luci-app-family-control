@@ -527,7 +527,8 @@ return view.extend({
 				status.textContent = !s.enabled ? _('Disabled') : errors[s.error] ||
 					(!s.last ? _('Connecting…') : Date.now()/1000 - s.last > 90 ? _('No recent heartbeat') : '@' + s.name);
 				last.textContent = _('Last contact') + ' · ' + (s.last ? new Date(s.last*1000).toLocaleString() : '—');
-				pair.disabled = !s.enabled || !s.name || !!s.error;
+				if (!s.pairing) code.textContent = '';
+				pair.disabled = !s.enabled || !s.name || !!s.error || Date.now()/1000 - s.last > 90;
 				confirm.hidden = !s.candidate;
 				if (s.candidate) {
 					code.textContent = '';
@@ -573,6 +574,7 @@ return view.extend({
 			devices.setAttribute('aria-pressed', String(!active));
 			telegram.setAttribute('aria-pressed', String(active));
 			for (const el of children) el.hidden = active;
+			if (!active) this.issues.hidden = !this.issues.childElementCount;
 			if (active) run();
 			else { token.value = pin.value = ''; this.update(null, true); }
 		};
